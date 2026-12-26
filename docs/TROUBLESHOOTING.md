@@ -5,8 +5,8 @@ The Logs page shows what the app is doing. The same text is in `%LOCALAPPDATA%\H
 ## The other PC does not appear
 
 1. Is the app open on both PCs, and is the discovery port the same in both Settings pages?
-2. Run `setup_firewall.bat` on both PCs. It also prints warnings about blocking rules and public networks.
-3. Set the network to Private: Windows Settings > Network & internet > your network > Private network.
+2. Press "Allow in Windows Firewall" under Help on both PCs, or run `setup_firewall.bat`. It also warns about blocking rules.
+3. Press "Search again". It also searches over TCP, for networks that drop broadcasts.
 4. Compare the addresses on both dashboards. `192.168.1.20` and `192.168.1.31` are in the same network. `192.168.1.20` and
    `192.168.50.7` usually are not.
 5. Check the router for "AP isolation", "client isolation" or a guest network, or connect both PCs by cable.
@@ -36,11 +36,23 @@ The server needs about 1 GB of memory in addition to the game.
 
 The app session works, but UDP to the game server is blocked. Run `setup_firewall.bat` on the host and click "Check again".
 
+## "Server is not signed in to Steam"
+
+The dedicated server has to sign in to Steam by itself, separately from your Steam app. Until then it answers queries but refuses
+every player: `Failed to accept connection ... Unable to determine local identity, and auth required. Not logged in?`
+
+- Disconnect VPNs on the host. A VPN that is on but has no connection swallows the server's traffic, while Steam itself may still work.
+- Check that the host has internet. Then close the room and start the server again.
+
 ## CS2 opens but does not connect
 
 - Use "Copy connection command" and paste it into the CS2 console (~ key, enabled in the game settings).
 - Both sides need the same CS2 version. Update the game in Steam, and a separate server with `install_cs2_server.ps1`.
 - Steam must be running and signed in.
+
+## The game stutters while hosting
+
+The server and the game need memory at the same time. With less than about 2 GB free, close browsers and other large programs.
 
 ## A file transfer stops
 

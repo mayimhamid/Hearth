@@ -1,6 +1,7 @@
 """Interface selection on computers with VPN and virtual adapters."""
 
 from backend.config.settings import NetworkSettings
+from backend.discovery.scanner import neighbours
 from backend.networking.interfaces import Interface, is_on_link, is_private_lan_address, list_interfaces, select_interfaces
 
 WIFI = Interface("Wi-Fi", "172.20.10.4", 28)
@@ -27,6 +28,12 @@ def test_broadcast_uses_the_real_netmask():
 def test_private_address_rules():
     assert all(is_private_lan_address(ip) for ip in ("10.0.0.1", "172.31.0.1", "192.168.1.1", "169.254.3.4"))
     assert not any(is_private_lan_address(ip) for ip in ("8.8.8.8", "198.18.0.1", "127.0.0.1", "172.32.0.1", "x", ""))
+
+
+def test_tcp_search_stays_in_the_neighbourhood():
+    assert len(neighbours(Interface("Wi-Fi", "10.1.2.3", 8))) == 253, "a huge company subnet is not swept"
+    small = neighbours(WIFI)
+    assert len(small) == 13 and WIFI.ip not in small and "172.20.10.15" not in small
 
 
 def test_on_link_check():

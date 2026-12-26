@@ -8,6 +8,7 @@ Behaviour is changed through environment variables:
   FAKE_CS2_CRASH    exit with code 3 after this many seconds
   FAKE_CS2_STUBBORN ignore the quit command
   FAKE_CS2_SILENT   open the port but never answer queries
+  FAKE_CS2_NO_STEAM report that the server is not signed in to Steam
   FAKE_CS2_PLAYERS  JSON file with a list of [name, ip] that are "playing"
 """
 
@@ -39,7 +40,8 @@ def players() -> list[list[str]]:
 def status_text() -> str:
     rows = [f"  {n + 1}    00:42   12    0     active 786432 {ip}:27005 '{name}'" for n, (name, ip) in enumerate(players())]
     table = "\n".join(["---------players--------", "  id     time ping loss      state   rate adr name", *rows, "#end"])
-    return f"Server:  Running\n----- Status -----\n{table}\n"
+    steam_id = "[I:1:0]"  # The real server shows this with sv_lan 1 even when it is signed in.
+    return f"Server:  Running\n----- Status -----\nsteamid  : {steam_id} (90000000000000000)\n{table}\n"
 
 
 def serve_rcon(ip: str, port: int, password: str) -> None:
@@ -98,6 +100,10 @@ def main() -> None:
     time.sleep(float(os.environ.get("FAKE_CS2_DELAY", "0")))
     threading.Thread(target=serve_rcon, args=(ip, port, values["rcon_password"]), daemon=True).start()
 
+    if os.environ.get("FAKE_CS2_NO_STEAM"):
+        print("Cert request for invalid failed with reason code 5005.  We're not logged into Steam", flush=True)
+    else:
+        print("Gameserver logged on to Steam, assigned identity steamid:90000000000000000", flush=True)
     query = b"\xff\xff\xff\xffTSource Engine Query\x00"
     challenge = b"\x01\x02\x03\x04"
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)

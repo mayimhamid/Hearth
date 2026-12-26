@@ -13,6 +13,7 @@ from backend.config.settings import RESTART_FIELDS, SettingsStore, SettingsUpdat
 from backend.cs2.detect import find_server
 from backend.cs2.server import GameServer
 from backend.discovery.registry import DeviceRegistry
+from backend.discovery.scanner import SubnetScanner
 from backend.discovery.service import DiscoveryService
 from backend.errors import HubError
 from backend.files.receiver import FileReceiver
@@ -44,6 +45,9 @@ CAPABILITIES = ["files", "messages", "sessions", "cs2"]
 
 class HubRuntime:
     INTERFACE_POLL_SECONDS = 4.0
+    #: Broadcasts get this long before the TCP search starts, and it repeats while nobody is found.
+    SEARCH_DELAY_SECONDS = 6.0
+    SEARCH_REPEAT_SECONDS = 60.0
 
     def __init__(
         self,
@@ -76,6 +80,7 @@ class HubRuntime:
         self.registry = DeviceRegistry(settings.device.id, self.bus, settings.discovery.timeout_seconds)
         self.discovery = DiscoveryService(settings.discovery, self.registry, self.identity)
         self.client = PeerClient(self.registry, self.identity)
+        self.scanner = SubnetScanner(self.client.introduce)
         self.messages = MessageService(self.client, self.bus)
         self.game_server = game_server(self) if game_server else GameServer(lambda: self.store.current.cs2, self.bus)
         self.sessions = SessionManager(
@@ -185,6 +190,7 @@ class HubRuntime:
             self.links.start()
             await self.discovery.start(self.interfaces)
             self._tasks.append(asyncio.create_task(self._watch_network(), name="network-watch"))
+            self._tasks.append(asyncio.create_task(self._search_while_alone(), name="tcp-search"))
         self._tasks.append(asyncio.create_task(self._housekeeping(), name="housekeeping"))
         if self._check_firewall:
             self._tasks.append(asyncio.create_task(self._read_firewall(), name="firewall-check"))
@@ -223,6 +229,20 @@ class HubRuntime:
             except Exception:
                 log.exception("Reading the network interfaces failed")
 
+    async def search(self) -> None:
+        """Look for hubs over TCP. All hubs of a network normally use the same configured port."""
+        await self.scanner.scan(self.interfaces, self.store.current.network.http_port)
+
+    async def _search_while_alone(self) -> None:
+        await asyncio.sleep(self.SEARCH_DELAY_SECONDS)
+        while True:
+            if not self.registry.all():
+                try:
+                    await self.search()
+                except Exception:
+                    log.exception("The TCP search failed")
+            await asyncio.sleep(self.SEARCH_REPEAT_SECONDS)
+
     async def _housekeeping(self) -> None:
         while True:
             await asyncio.sleep(1.0)
@@ -238,7 +258,7 @@ class HubRuntime:
         while True:
             self.firewall_rules = await asyncio.to_thread(rules_present)
             self._publish_network()
-            await asyncio.sleep(60 if self.firewall_rules else 15)
+            await asyncio.sleep(60 if self.firewall_rules else 5)
 
     def _on_event(self, event_type: str, data: object) -> None:
         if event_type == "device.removed":

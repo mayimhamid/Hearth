@@ -6,7 +6,7 @@ Made for a home or LAN-party network where you trust the people, but not blindly
 
 | Risk | Protection |
 | --- | --- |
-| Access from the internet | Listens only on loopback and chosen private addresses. Requests from outside the local subnets are refused. The firewall rules are limited to the local subnet. |
+| Access from the internet | Listens only on loopback and chosen private addresses. Requests from outside the local subnets are refused. The firewall rules are limited to the local subnet, on every network type including public. |
 | Another PC controlling this one | Starting servers, approving files, settings and logs only work from this PC with a token that changes at every start. A test tries every route from the LAN. |
 | Websites calling the local API | `Host` and `Origin` checks, a SameSite=Strict HttpOnly cookie, and no CORS headers |
 | Unwanted files | Nothing is written before approval. The prompt shows the sender's name and address and the names that will really be used. |
@@ -29,5 +29,8 @@ Made for a home or LAN-party network where you trust the people, but not blindly
   password for each start. Our own rules do not open it.
 - **Programs running on the same PC** can use the local API, and programs with your rights can read the server's cfg file.
 - **A flood of packets** from a hostile device can slow the app down. Limits exist, but this is not a hardened service.
+
+The firewall rules also apply on networks Windows marks as public, because company Wi-Fi often is. Everyone in the same subnet can then reach
+the app's LAN endpoints. Close Hearth, or run `scripts\setup_firewall.ps1 -Remove` as administrator, before using untrusted Wi-Fi.
 
 Do not forward these ports on your router, and do not run the hub on public Wi-Fi.

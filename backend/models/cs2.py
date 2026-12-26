@@ -75,6 +75,9 @@ class ServerStatus(BaseModel):
     #: ``None`` means unknown, not zero.
     players: list[Player] | None = None
     bots: int | None = None
+    #: Without a Steam sign-in the server runs and answers queries, but refuses every player.
+    #: None while the sign-in is still running.
+    steam_signed_in: bool | None = None
     #: False when a running server stopped answering queries.
     responding: bool = False
     started_at: float | None = None

@@ -18,6 +18,7 @@ import pytest
 from websockets.asyncio.client import connect
 
 from backend.cs2.server import _process_tree
+from backend.networking import listeners
 from backend.security.access import TOKEN_HEADER
 from tests.support.helpers import fake_installation, free_game_port, free_port, until
 from tests.support.hub import Hub
@@ -108,6 +109,28 @@ async def test_link_opens_both_ways_when_broadcasts_only_work_in_one_direction(t
         await until(lambda: a.sees(b) and b.sees(a))
 
 
+async def test_hubs_find_each_other_when_broadcasts_are_dropped(tmp_path):
+    """A company Wi-Fi that filters UDP but lets TCP through."""
+    udp, port = free_port(socket.SOCK_DGRAM), free_port()
+    a, b = Hub(tmp_path / "a", "PC A", A_IP, port, udp), Hub(tmp_path / "b", "PC B", B_IP, port, udp)
+    for hub in (a, b):
+        hub.runtime.discovery.handle_datagram = lambda data, ip: None
+    original = listeners.LOOPBACK
+    try:
+        async with a:
+            listeners.LOOPBACK = "127.0.0.9"  # Both hubs use the same port, so B needs its own local address.
+            await b.runtime.start(b.app)
+            try:
+                assert a.runtime.registry.all() == []
+                found = await a.ok("GET", "/discover")
+                assert [d["name"] for d in found["devices"]] == ["PC B"]
+                await until(lambda: a.sees(b) and b.sees(a))
+            finally:
+                await b.runtime.stop()
+    finally:
+        listeners.LOOPBACK = original
+
+
 async def test_blocked_application_port_is_shown_as_unreachable(tmp_path):
     udp = free_port(socket.SOCK_DGRAM)
     async with Hub(tmp_path / "a", "PC A", A_IP, free_port(), udp) as a:
@@ -170,6 +193,13 @@ async def test_full_session_workflow_with_mock_server(hubs, tmp_path, monkeypatc
     await a.ok("DELETE", f"/sessions/{session_id}")
     await until(lambda: not b.runtime.sessions.views())
     assert a.runtime.game_server.status.state == "stopped"
+
+
+async def test_a_server_without_steam_sign_in_is_not_shown_as_ready_to_play(hubs, monkeypatch):
+    a, b = hubs
+    monkeypatch.setenv("FAKE_CS2_NO_STEAM", "1")
+    session_id = await _ready_session(a, b)
+    await until(lambda: b.runtime.sessions.view(session_id).accepts_players is False)
 
 
 async def test_wrong_password_attempts_are_limited(hubs):

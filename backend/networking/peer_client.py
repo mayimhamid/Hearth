@@ -49,6 +49,19 @@ class PeerClient:
         if answer.device_id != device.device_id:
             raise PeerUnavailableError("A different device answered at this address.")
 
+    async def introduce(self, ip: str, port: int) -> bool:
+        """Say hello to an address found by the TCP search. True if a hub answered."""
+        url = f"http://{ip}:{port}{API}/peer/hello"
+        try:
+            response = await self._http.post(url, json=self._identity().model_dump(), headers=self.headers(), timeout=3.0)
+            answer = Health.model_validate(response.json()) if response.is_success else None
+        except (httpx.HTTPError, ValueError):
+            return False
+        if answer is None:
+            return False
+        self._registry.observe(answer, ip)
+        return True
+
     async def request(
         self,
         device_id: str,

@@ -3,7 +3,7 @@
 ## Once on every PC
 
 1. Put the folder in a permanent place, for example C:\Hearth.
-2. Run setup_firewall.bat and confirm the Windows prompt. Do this before the first start.
+2. Run setup_firewall.bat and confirm the Windows prompt. The same button is in the app under Help.
 3. Open Hearth.exe and enter your name. Everyone has to be on the same router or switch.
 
 ## Admin (host)

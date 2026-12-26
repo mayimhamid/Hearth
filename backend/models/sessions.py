@@ -66,6 +66,9 @@ class SessionInfo(BaseModel):
     source: Literal["practice", "dedicated"] = "dedicated"
     #: For practice rooms: whether the room answered a server query on the host. Never guessed.
     room_answers: bool = False
+    #: False when a dedicated server is not signed in to Steam and therefore refuses every player.
+    #: None while it is still signing in.
+    accepts_players: bool | None = True
     host_device_id: DeviceId
     host_name: DisplayName
     state: SessionState

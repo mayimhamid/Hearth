@@ -2,8 +2,8 @@
 .SYNOPSIS
   Allows Hearth through Windows Firewall, for devices on the local subnet only.
 .DESCRIPTION
-  Creates three inbound rules. They apply to private and domain networks and to the local subnet, so
-  nothing is opened to the internet. Run it once on every PC. Administrator rights are required.
+  Creates three inbound rules. They apply to every network type, because Windows often marks company
+  and new Wi-Fi networks as public, but only to devices in the local subnet. Nothing is opened to the internet. Run it once on every PC. Administrator rights are required.
 .PARAMETER Remove
   Delete the rules again.
 .PARAMETER WhatIf
@@ -48,11 +48,11 @@ foreach ($rule in $rules) {
     Get-NetFirewallRule -DisplayName $rule.Name -ErrorAction SilentlyContinue | Remove-NetFirewallRule
     if (-not $Remove) {
         New-NetFirewallRule -DisplayName $rule.Name -Description "Used for $($rule.Purpose)." -Direction Inbound -Action Allow `
-            -Protocol $rule.Protocol -LocalPort $rule.Ports -RemoteAddress LocalSubnet -Profile Private, Domain | Out-Null
+            -Protocol $rule.Protocol -LocalPort $rule.Ports -RemoteAddress LocalSubnet -Profile Any | Out-Null
         if ($rule.Name -notlike '*CS2*') {
             foreach ($app in $apps) {
                 New-NetFirewallRule -DisplayName $rule.Name -Direction Inbound -Action Allow -Program $app -Protocol $rule.Protocol `
-                    -LocalPort $rule.Ports -RemoteAddress LocalSubnet -Profile Private, Domain | Out-Null
+                    -LocalPort $rule.Ports -RemoteAddress LocalSubnet -Profile Any | Out-Null
             }
         }
         Write-Host "Allowed $($rule.Name): $($rule.Protocol) $($rule.Ports)" -ForegroundColor Green
@@ -81,11 +81,4 @@ if ($blocked) {
     Write-Host 'and delete or disable the entries for these programs that show a red block symbol.'
 }
 
-$public = Get-NetConnectionProfile -ErrorAction SilentlyContinue | Where-Object NetworkCategory -eq 'Public'
-if ($public) {
-    Write-Host ''
-    Write-Host "Note: Windows treats these networks as public, where the rules above do not apply: $($public.Name -join ', ')" -ForegroundColor Yellow
-    Write-Host 'If one of them is your home network, change it to Private in Settings > Network & internet.'
-}
-
-if ($isAdmin -and ($blocked -or $public)) { Read-Host 'Press Enter to continue' | Out-Null }
+if ($isAdmin -and $blocked) { Read-Host 'Press Enter to continue' | Out-Null }

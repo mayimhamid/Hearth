@@ -22,7 +22,10 @@ export function render(state) {
 
 export function status(room) {
   if (!room.host_reachable) return ["bad", "Host not reachable"];
-  if (room.state === "server_ready") return ["ok", "Ready"];
+  if (room.state === "server_ready") {
+    if (room.accepts_players === null) return ["busy", "Signing in to Steam"];
+    return room.accepts_players ? ["ok", "Ready"] : ["warn", "Server is not signed in to Steam"];
+  }
   if (room.state === "room_open") return room.room_answers ? ["ok", "Ready"] : ["warn", "Announced, not confirmed"];
   return room.state === "server_failed" ? ["bad", "Server failed"] : ["", "Closed"];
 }
@@ -51,7 +54,7 @@ export function command(room) {
 }
 
 const LAUNCH = {
-  steam_url: "CS2 is open. Steam was asked to connect it.",
+  steam_url: "CS2 is already open and often ignores Steam's request. If nothing happens, press Copy and paste the command into its console (~).",
   applaunch: "Steam is starting CS2.",
 };
 const find = (id) => state.sessions.find((room) => room.id === id);

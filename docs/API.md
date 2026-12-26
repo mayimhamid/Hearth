@@ -118,6 +118,7 @@ Every error has the same shape. `details` is only present for validation errors.
 | `GET /settings` | This PC | Read settings |
 | `PATCH /settings` | This PC | Change settings |
 | `POST /settings/browse` | This PC | Choose a folder in a native dialog and save it |
+| `POST /settings/firewall` | This PC | Start the firewall setup. Windows asks for administrator rights |
 
 ## WebSockets
 

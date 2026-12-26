@@ -59,7 +59,7 @@ cs2.exe -dedicated -ip <LAN address> -port <port> -maxplayers <n>
 lines. The hub deletes it when the server stops, and removes leftovers of a crashed hub at the next start.
 Your own `server.cfg` is not used or changed.
 
-The server runs with `sv_lan 1`, so no game server login token is needed. It is not listed publicly.
+The server runs with `sv_lan 1`, so it is not listed publicly and needs no login token. It still has to reach Steam: see the table below.
 
 ## What was checked, and how
 
@@ -77,6 +77,11 @@ Checked on 2026-12-26 with the genuine server from a Steam installation, version
 | `bot_quota` in the cfg is overwritten by the mode's own cfg | Observed. The hub therefore sets it later |
 | A2S_INFO does not show that a password is set | Observed |
 | SteamCMD commands and option names | Search results quoting Valve's wiki. The wiki refused automated reading, so its full pages were not read. SteamCMD was not run |
+
+| **A real player was refused** because the server was not signed in to Steam. The host's VPN was on without a working connection | Server output and the open sockets |
+
+With a working connection the server signs in about 5 seconds after the map has loaded, also with `sv_lan 1`. Its output then shows
+`Gameserver logged on to Steam` and `AuthStatus ... OK`. The `steamid` line of `status` stays `[I:1:0]`, so Hearth reads the output instead.
 
 **Not checked**, because it needs a second PC or would have taken over a running game: a human player connecting,
 `password ...; connect ...` in the client console, `steam.exe -applaunch 730 +connect`, the `steam://connect` link, and the

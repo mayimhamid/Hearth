@@ -58,6 +58,15 @@ async def test_ready_is_only_reported_after_the_port_answers(server, installatio
     ]  # fmt: skip
 
 
+@pytest.mark.parametrize("offline", [False, True])
+async def test_steam_sign_in_follows_what_the_server_says(server, monkeypatch, offline):
+    if offline:
+        monkeypatch.setenv("FAKE_CS2_NO_STEAM", "1")
+    await server.start(GameServerConfig(), IP, "s1")
+    await until(lambda: server.status.steam_signed_in is not None)
+    assert server.status.steam_signed_in is not offline
+
+
 async def test_silent_server_never_becomes_ready(server, monkeypatch):
     monkeypatch.setenv("FAKE_CS2_SILENT", "1")
     server.settings.ready_timeout_seconds = 5

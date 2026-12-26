@@ -13,6 +13,15 @@
 6. A device that is silent for 12 seconds is removed. An open connection also counts as a sign of life, because Wi-Fi often
    drops broadcasts. Closing the app sends a `goodbye`, which removes the device at once.
 
+## When broadcasts are dropped
+
+Many company access points filter broadcasts but let PCs talk to each other over TCP. If no hub was found after 6 seconds, Hearth
+tries TCP port 8765 of its neighbours: at most 254 addresses around this PC, each once. It repeats every minute while the
+list is empty, and at once with "Search again". It stops as soon as one hub is known. Other PCs see at most one short connection attempt,
+but a strict company network may log it.
+
+The search uses the app port from Settings, so that port should be the same on all PCs. Other subnets and VLANs are not searched.
+
 ## Packet
 
 One JSON object per datagram, at most 1400 bytes:

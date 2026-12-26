@@ -17,6 +17,7 @@ Windows 10/11 · Python 3.12+ · FastAPI · no cloud, no accounts, no typing IP 
 - **Host:** make a Practice room in CS2, give it a name, announce it.
 - **Connect:** everyone on the same Wi-Fi or cable network sees the room and joins with one button.
 - **Dedicated server:** if CS2 does not let others into a Practice room, start the official CS2 server from the same page.
+- **Works on strict networks:** if the Wi-Fi drops broadcasts, Hearth searches its neighbours over TCP.
 - **Files:** send files straight to another PC. The receiver approves, and SHA-256 checks every file.
 - **Status at a glance:** API, CS2 and Network boxes with your IP. **Help** says what is wrong and how to fix it.
 
@@ -61,7 +62,7 @@ Results and a two-PC checklist are in [docs/TESTING.md](docs/TESTING.md). Report
 
 Press **Help** in the app first. Then see [troubleshooting](docs/TROUBLESHOOTING.md). The most common reasons:
 
-- `setup_firewall.bat` did not run on both PCs.
+- Hearth is not allowed in Windows Firewall on both PCs. **Help** has a button for it.
 - The PCs are on different networks, or one is on guest Wi-Fi.
 - A VPN is on, or the router isolates Wi-Fi devices.
 

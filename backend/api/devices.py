@@ -22,8 +22,11 @@ async def devices(runtime: Runtime) -> DeviceList:
 
 @router.get("/discover", tags=["Devices"], summary="Broadcast a query and list who answers")
 async def discover(runtime: Runtime) -> DeviceList:
+    """If nobody answers the broadcast, the neighbours in the subnet are asked over TCP."""
     runtime.discovery.query()
     await asyncio.sleep(DISCOVERY_WAIT_SECONDS)
+    if not runtime.registry.all():
+        await runtime.search()
     return DeviceList(devices=runtime.registry.all())
 
 

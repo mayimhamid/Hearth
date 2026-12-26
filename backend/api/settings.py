@@ -10,7 +10,8 @@ from pydantic import BaseModel
 
 from backend.api.deps import Runtime
 from backend.config.settings import SettingsUpdate
-from backend.models.common import SettingsResponse
+from backend.models.common import OkResponse, SettingsResponse
+from backend.services.firewall import start_setup
 from backend.services.native_dialog import choose_paths
 
 router = APIRouter(prefix="/settings", tags=["Settings"])
@@ -38,3 +39,9 @@ async def browse(request: BrowseRequest, runtime: Runtime) -> SettingsResponse:
     if not paths:
         return runtime.settings_response()
     return await runtime.update_settings(SettingsUpdate(**{request.field: str(paths[0])}))
+
+
+@router.post("/firewall", summary="Start the firewall setup. Windows asks for administrator rights")
+async def firewall() -> OkResponse:
+    await asyncio.to_thread(start_setup)
+    return OkResponse()

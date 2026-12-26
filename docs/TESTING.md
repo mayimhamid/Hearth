@@ -29,8 +29,8 @@ Windows 11 Pro (26300), Python 3.13.17, CS2 1.42.0.2 (build 27459479), one PC.
 
 | Suite | Result |
 | --- | --- |
-| Unit | 165 passed |
-| Two app instances | 27 passed |
+| Unit | 168 passed |
+| Two app instances | 29 passed |
 | Real CS2 server | 1 passed |
 
 Checked by hand on the same PC:
@@ -51,7 +51,7 @@ Checked by hand on the same PC:
 | Criterion | Status |
 | --- | --- |
 | Two PCs on the same Wi-Fi discover each other | Passed with two instances on one PC over the real Wi-Fi adapter. **Needs two PCs** |
-| No manual IP entry | Passed, same limit |
+| No manual IP entry | Passed, same limit. Also with all UDP blocked, through the TCP search |
 | Exchange application messages | Passed between instances. **Needs two PCs** |
 | One device hosts a session | Passed with the genuine server |
 | The other device joins the application session | Passed between instances with the genuine server. **Needs two PCs** |

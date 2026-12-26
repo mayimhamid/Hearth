@@ -29,7 +29,7 @@ function setup({ installation: info, device }) {
       h("div", { class: "row" },
         info ? tag(info.client_running ? ["ok", "CS2 is open"] : ["warn", "CS2 is not open"]) : h("span"),
         h("button", { type: "submit", class: "primary big" }, "Announce room"))),
-    h("details", { class: "card" }, h("summary", {}, "More reliable: dedicated server"),
+    h("details", { class: "card", open: true }, h("summary", {}, "More reliable: dedicated server"),
       h("div", { class: "stack" },
         h("p", { class: "muted" }, "The app runs the official CS2 server on this PC and shows it to others once it really answers. Use this if friends cannot get into your Practice room."),
         info?.server_found
@@ -61,6 +61,10 @@ function hosting(room, { server }) {
     h("div", { class: "card", "data-key": room.id },
       h("div", { class: "row" }, h("h2", {}, "Room"), tag(starting ? ["busy", "Server starting"] : status(room)), room.map ? tag(["", room.map]) : null),
       room.state === "server_failed" ? h("p", { class: "error", dir: "auto" }, room.state_detail) : null,
+      room.state === "server_ready" && room.accepts_players === false
+        ? h("div", { class: "stack" },
+            h("p", { class: "error" }, "The server runs, but it is not signed in to Steam, so CS2 refuses every player."),
+            h("p", { class: "muted small" }, "The server cannot reach Steam. The usual reason is a VPN: disconnect it on this PC, check that the internet works, close the room and start the server again.")) : null,
       practice && room.state === "server_stopped" ? h("p", { class: "error" }, "CS2 was closed. Open it and make the room again. The app notices by itself.") : null,
       room.connection ? command(room) : null,
       practice && room.state === "room_open" && !room.room_answers

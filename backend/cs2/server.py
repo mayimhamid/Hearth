@@ -35,6 +35,14 @@ log = logging.getLogger(__name__)
 LOG_LINES = 2000
 #: Printed on every server tick when the server has no interactive console. It carries no information.
 _CONSOLE_NOISE = b"!GetNumberOfConsoleInputEvents"
+#: Printed many times per second when the PC is short of time. It would push everything useful out of the log.
+_FRAME_NOISE = b"UNEXPECTED LONG FRAME DETECTED"
+#: The server's own words about its Steam sign-in. The ``steamid`` in ``status`` cannot be used: with
+#: ``sv_lan 1`` it stays empty even after a successful sign-in.
+_SIGNED_IN = ("Gameserver logged on to Steam", "logged on to Steam, assigned identity")
+_NOT_SIGNED_IN = ("We're not logged into Steam", "Failed to connect to Steam", "Unable to determine local identity")
+#: A sign-in normally takes a few seconds after the map has loaded.
+SIGN_IN_SECONDS = 40.0
 
 
 def udp_port_users(port: int) -> list[str]:
@@ -119,6 +127,8 @@ class GameServer:
         self._installation: ServerInstallation | None = None
         self._rcon: RconClient | None = None
         self._bots_allowed = True
+        #: What the server last said about its Steam sign-in, or None while it has said nothing.
+        self._signed_in: bool | None = None
         self._supervisor: asyncio.Task[None] | None = None
         self._lock = asyncio.Lock()
         self._lines: deque[dict[str, Any]] = deque(maxlen=LOG_LINES)
@@ -185,6 +195,7 @@ class GameServer:
             self._job = ProcessJob(process)
             self._rcon = RconClient(ip, port, rcon_password)
             self._bots_allowed = config.bots
+            self._signed_in = None
             threading.Thread(target=self._read_output, args=(process,), name="cs2-output", daemon=True).start()
             self._set_status(
                 ServerStatus(
@@ -242,13 +253,17 @@ class GameServer:
         assert process.stdout is not None
         with process.stdout:
             for raw in process.stdout:
-                if _CONSOLE_NOISE in raw:
+                if _CONSOLE_NOISE in raw or _FRAME_NOISE in raw:
                     continue
                 text = "".join(ch for ch in raw.decode("utf-8", "replace") if ch.isprintable() or ch == "\t").rstrip()
                 for secret in self._secrets:
                     text = text.replace(secret, "[hidden]")
                 if not text:
                     continue
+                if any(words in text for words in _SIGNED_IN):
+                    self._signed_in = True
+                elif any(words in text for words in _NOT_SIGNED_IN):
+                    self._signed_in = False
                 entry = {"ts": time.time(), "text": text[:1000]}
                 with self._lines_lock:
                     self._lines.append(entry)
@@ -349,12 +364,18 @@ class GameServer:
                 changes: dict[str, Any] = {}
                 if info:
                     changes = {"responding": True, "map": info.map, "detail": "Accepting players"}
+                    changes["steam_signed_in"] = self._sign_in_state()
                     changes.update(await self._read_players())
                 elif misses >= 3:
                     changes = {"responding": False, "detail": "Running, but not answering queries", "players": None}
                 self._update(**changes)
                 next_check = time.monotonic() + self.MONITOR_SECONDS
             await asyncio.sleep(min(self.POLL_SECONDS, self.MONITOR_SECONDS))
+
+    def _sign_in_state(self) -> bool | None:
+        if self._signed_in is None and time.time() - (self.status.ready_at or time.time()) > SIGN_IN_SECONDS:
+            return False
+        return self._signed_in
 
     async def _read_players(self) -> dict[str, Any]:
         """Player details come from the server itself, never from what clients claim."""

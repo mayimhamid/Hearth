@@ -197,6 +197,7 @@
      "Devices"
     ],
     "summary": "Broadcast a query and list who answers",
+    "description": "If nobody answers the broadcast, the neighbours in the subnet are asked over TCP.",
     "operationId": "discover_api_v1_discover_get",
     "responses": {
      "200": {
@@ -1832,6 +1833,37 @@
      }
     }
    }
+  },
+  "/api/v1/settings/firewall": {
+   "post": {
+    "tags": [
+     "Settings"
+    ],
+    "summary": "Start the firewall setup. Windows asks for administrator rights",
+    "operationId": "firewall_api_v1_settings_firewall_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OkResponse"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "The request was refused",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
   }
  },
  "components": {
@@ -3320,6 +3352,11 @@
       "title": "Bots",
       "nullable": true
      },
+     "steam_signed_in": {
+      "type": "boolean",
+      "title": "Steam Signed In",
+      "nullable": true
+     },
      "responding": {
       "type": "boolean",
       "title": "Responding",
@@ -3420,6 +3457,12 @@
       "type": "boolean",
       "title": "Room Answers",
       "default": false
+     },
+     "accepts_players": {
+      "type": "boolean",
+      "title": "Accepts Players",
+      "default": true,
+      "nullable": true
      },
      "host_device_id": {
       "type": "string",
@@ -3539,6 +3582,12 @@
       "type": "boolean",
       "title": "Room Answers",
       "default": false
+     },
+     "accepts_players": {
+      "type": "boolean",
+      "title": "Accepts Players",
+      "default": true,
+      "nullable": true
      },
      "host_device_id": {
       "type": "string",

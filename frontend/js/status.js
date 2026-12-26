@@ -4,7 +4,7 @@ import { api } from "./api.js";
 import { h } from "./dom.js";
 import { glyph } from "./drawings.js";
 import { state, update } from "./store.js";
-import { defineActions, dot } from "./ui.js";
+import { button, defineActions, dot, toast } from "./ui.js";
 
 /** Each check returns [kind, short state, why and what to do]. */
 function checks({ online, network, installation: cs2, devices }) {
@@ -22,7 +22,7 @@ function checks({ online, network, installation: cs2, devices }) {
   else if (network.state === "offline") result.network = ["bad", "Offline", "Join the same Wi-Fi as your friends or plug in a network cable."];
   else if (network.problems.length) result.network = ["warn", network.primary_ip, network.problems.join(" ")];
   else if (blocked.length) result.network = ["warn", network.primary_ip, `${blocked.join(", ")} was found but does not answer. Run setup_firewall.bat on that PC.`];
-  else if (network.firewall_rules === false) result.network = ["warn", network.primary_ip, "You are on the network, but Windows Firewall may hide you from other PCs. Run setup_firewall.bat from the app folder once."];
+  else if (network.firewall_rules === false) result.network = ["warn", network.primary_ip, "You are on the network, but Windows Firewall may hide you from other PCs. Allow Hearth once on every PC."];
   else result.network = ["ok", network.primary_ip, "You are on the network. If a friend is missing: same Wi-Fi (not a guest network), app open on both PCs, and no client isolation in the router."];
   return result;
 }
@@ -48,10 +48,17 @@ export function guide(state) {
   if (!state.help) return [];
   return h("div", { class: "guide" }, Object.entries(checks(state)).map(([key, [kind, label, text]]) =>
     h("div", {}, h("span", { class: "row" }, dot(kind), h("strong", {}, NAMES[key])),
-      h("span", {}, h("strong", {}, `${label}. `), h("span", { class: "muted" }, text)))));
+      h("span", {}, h("strong", {}, `${label}. `), h("span", { class: "muted" }, text)),
+      key === "network" && state.network.firewall_rules === false && state.online ? button("Allow in Windows Firewall", "firewall", { kind: "primary" }) : null)));
 }
 
-defineActions({ help: () => update({ help: !state.help }) });
+defineActions({
+  help: () => update({ help: !state.help }),
+  async firewall() {
+    await api("POST", "/settings/firewall");
+    toast("info", "The setup is running. This box turns blue when the rules are there.");
+  },
+});
 
 async function refresh() {
   if (!state.online) return;

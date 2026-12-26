@@ -297,6 +297,7 @@ class SessionManager:
             return
         state = _SESSION_STATES[status.state]
         session.info.map = status.map or session.info.map
+        session.info.accepts_players = status.steam_signed_in
         session.info.players_in_game = len(status.players) if status.players is not None else None
         in_game = {player.address for player in status.players or [] if player.address and player.state == "active"}
         # While the server runs without a readable player list, the last known state is kept.
