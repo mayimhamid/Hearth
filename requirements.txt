@@ -1,0 +1,9 @@
+# Runtime dependencies. pyproject.toml holds the same list for packaging tools.
+fastapi>=0.115
+uvicorn>=0.34
+pydantic>=2.10
+httpx>=0.28
+websockets>=15
+psutil>=6.1
+swagger-ui-bundle>=1.1
+pywebview>=5.3; sys_platform == "win32"

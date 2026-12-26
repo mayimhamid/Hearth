@@ -1,0 +1,3966 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Hearth",
+  "description": "\nAPI of one Hearth.\n\nRoutes tagged **Hub to hub** are called by other hubs on the same network. All other routes only work\nfrom this PC and need the token that the dashboard receives as a cookie.\n\nReal-time updates: `ws://127.0.0.1:8765/api/v1/ws` (dashboard) and `/api/v1/peer/ws` (hub to hub).\n",
+  "version": "1.0.0"
+ },
+ "paths": {
+  "/api/v1/health": {
+   "get": {
+    "tags": [
+     "Status"
+    ],
+    "summary": "Check that this hub is running",
+    "operationId": "health_api_v1_health_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Health"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "The request was refused",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/status": {
+   "get": {
+    "tags": [
+     "Status"
+    ],
+    "summary": "Everything the dashboard shows",
+    "operationId": "status_api_v1_status_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Snapshot"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "The request was refused",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/logs": {
+   "get": {
+    "tags": [
+     "Status"
+    ],
+    "summary": "Recent application log entries",
+    "operationId": "logs_api_v1_logs_get",
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 1000,
+       "minimum": 1,
+       "default": 300,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": true
+         },
+         "title": "Response Logs Api V1 Logs Get"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "The request was refused",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/peer/hello": {
+   "post": {
+    "tags": [
+     "Hub to hub"
+    ],
+    "summary": "Introduce another hub over HTTP",
+    "description": "Registers the caller under its real source address, the same as a discovery packet does.",
+    "operationId": "hello_api_v1_peer_hello_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DeviceIdentity"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Health"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "The request was refused",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/devices": {
+   "get": {
+    "tags": [
+     "Devices"
+    ],
+    "summary": "List known devices",
+    "operationId": "devices_api_v1_devices_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DeviceList"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "The request was refused",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/discover": {
+   "get": {
+    "tags": [
+     "Devices"
+    ],
+    "summary": "Broadcast a query and list who answers",
+    "operationId": "discover_api_v1_discover_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DeviceList"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "The request was refused",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/devices/probe": {
+   "post": {
+    "tags": [
+     "Devices"
+    ],
+    "summary": "Contact one address directly",
+    "description": "A fallback for networks that block broadcasts. Normal discovery never needs it.",
+    "operationId": "probe_api_v1_devices_probe_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ProbeRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "202": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OkResponse"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "The request was refused",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/messages": {
+   "get": {
+    "tags": [
+     "Messages"
+    ],
+    "summary": "List messages of this run",
+    "operationId": "messages_api_v1_messages_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageList"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "The request was refused",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Hub to hub"
+    ],
+    "summary": "Receive a message from another hub",
+    "operationId": "receive_message_api_v1_messages_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MessageIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OkResponse"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "The request was refused",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/messages/send": {
+   "post": {
+    "tags": [
+     "Messages"
+    ],
+    "summary": "Send a message to a device",
+    "operationId": "send_message_api_v1_messages_send_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MessageSend"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Message"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "The request was refused",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/sessions": {
+   "get": {
+    "tags": [
+     "Sessions"
+    ],
+    "summary": "List sessions",
+    "description": "The local user sees every session. Other hubs only see announced sessions hosted here.",
+    "operationId": "list_sessions_api_v1_sessions_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "anyOf": [
+           {
+            "items": {
+             "$ref": "#/components/schemas/SessionView"
+            },
+            "type": "array"
+           },
+           {
+            "items": {
+             "$ref": "#/components/schemas/SessionInfo"
+            },
+            "type": "array"
+           }
+          ]
+         },
+         "type": "object",
+         "title": "Response List Sessions Api V1 Sessions Get"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "The request was refused",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Sessions"
+    ],
+    "summary": "Create a session and start its game server",
+    "operationId": "create_session_api_v1_sessions_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SessionCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SessionView"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "The request was refused",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/sessions/{session_id}": {
+   "get": {
+    "tags": [
+     "Sessions"
+    ],
+    "summary": "Get one session",
+    "operationId": "get_session_api_v1_sessions__session_id__get",
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9a-f]{32}$",
+       "title": "Session Id"
+      }
+     },
+     {
+      "name": "X-LGH-Member",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "maxLength": 128,
+       "default": "",
+       "title": "X-Lgh-Member"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/SessionView"
+          },
+          {
+           "$ref": "#/components/schemas/MemberSessionResponse"
+          }
+         ],
+         "title": "Response Get Session Api V1 Sessions  Session Id  Get"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "The request was refused",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Sessions"
+    ],
+    "summary": "Close a hosted session and stop its server",
+    "operationId": "delete_session_api_v1_sessions__session_id__delete",
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9a-f]{32}$",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OkResponse"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "The request was refused",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/sessions/{session_id}/join": {
+   "post": {
+    "tags": [
+     "Sessions"
+    ],
+    "summary": "Join a session",
+    "description": "Joins the application session only. Whether a player is in the game is reported separately.",
+    "operationId": "join_session_api_v1_sessions__session_id__join_post",
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9a-f]{32}$",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/JoinRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/LocalJoinResponse"
+          },
+          {
+           "$ref": "#/components/schemas/JoinResponse"
+          }
+         ],
+         "title": "Response Join Session Api V1 Sessions  Session Id  Join Post"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "The request was refused",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/sessions/{session_id}/leave": {
+   "post": {
+    "tags": [
+     "Sessions"
+    ],
+    "summary": "Leave a session",
+    "operationId": "leave_session_api_v1_sessions__session_id__leave_post",
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9a-f]{32}$",
+       "title": "Session Id"
+      }
+     },
+     {
+      "name": "X-LGH-Member",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "maxLength": 128,
+       "default": "",
+       "title": "X-Lgh-Member"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OkResponse"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "The request was refused",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/sessions/{session_id}/member-status": {
+   "post": {
+    "tags": [
+     "Sessions",
+     "Hub to hub"
+    ],
+    "summary": "Report that a member is starting CS2",
+    "operationId": "member_status_api_v1_sessions__session_id__member_status_post",
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9a-f]{32}$",
+       "title": "Session Id"
+      }
+     },
+     {
+      "name": "X-LGH-Member",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "maxLength": 128,
+       "default": "",
+       "title": "X-Lgh-Member"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MemberStatusRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OkResponse"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "The request was refused",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/sessions/{session_id}/server/start": {
+   "post": {
+    "tags": [
+     "Sessions"
+    ],
+    "summary": "Start the game server of a hosted session again",
+    "operationId": "start_server_api_v1_sessions__session_id__server_start_post",
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9a-f]{32}$",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SessionView"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "The request was refused",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/sessions/{session_id}/server/stop": {
+   "post": {
+    "tags": [
+     "Sessions"
+    ],
+    "summary": "Stop the game server but keep the session",
+    "operationId": "stop_server_api_v1_sessions__session_id__server_stop_post",
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9a-f]{32}$",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SessionView"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "The request was refused",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/sessions/{session_id}/launch": {
+   "post": {
+    "tags": [
+     "Sessions"
+    ],
+    "summary": "Start CS2 on this PC and connect to the session's server",
+    "operationId": "launch_api_v1_sessions__session_id__launch_post",
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9a-f]{32}$",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LaunchResponse"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "The request was refused",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/sessions/{session_id}/verify": {
+   "post": {
+    "tags": [
+     "Sessions"
+    ],
+    "summary": "Check whether this PC can reach the game server",
+    "operationId": "verify_api_v1_sessions__session_id__verify_post",
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9a-f]{32}$",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SessionView"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "The request was refused",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/files": {
+   "get": {
+    "tags": [
+     "Files"
+    ],
+    "summary": "List transfers and received files",
+    "operationId": "list_files_api_v1_files_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FilesResponse"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "The request was refused",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/files/select": {
+   "post": {
+    "tags": [
+     "Files"
+    ],
+    "summary": "Open a native dialog to choose files or a folder",
+    "operationId": "select_api_v1_files_select_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SelectRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Selection"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "The request was refused",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/files/send": {
+   "post": {
+    "tags": [
+     "Files"
+    ],
+    "summary": "Offer selected files to a device",
+    "operationId": "send_api_v1_files_send_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SendRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "202": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SendResponse"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "The request was refused",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/files/offers/{transfer_id}/accept": {
+   "post": {
+    "tags": [
+     "Files"
+    ],
+    "summary": "Accept an incoming offer",
+    "operationId": "accept_api_v1_files_offers__transfer_id__accept_post",
+    "parameters": [
+     {
+      "name": "transfer_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9a-f]{32}$",
+       "title": "Transfer Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TransferView"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "The request was refused",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/files/offers/{transfer_id}/reject": {
+   "post": {
+    "tags": [
+     "Files"
+    ],
+    "summary": "Reject an incoming offer",
+    "operationId": "reject_api_v1_files_offers__transfer_id__reject_post",
+    "parameters": [
+     {
+      "name": "transfer_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9a-f]{32}$",
+       "title": "Transfer Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TransferView"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "The request was refused",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/files/transfers/{transfer_id}/cancel": {
+   "post": {
+    "tags": [
+     "Files"
+    ],
+    "summary": "Cancel a transfer in either direction",
+    "operationId": "cancel_api_v1_files_transfers__transfer_id__cancel_post",
+    "parameters": [
+     {
+      "name": "transfer_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9a-f]{32}$",
+       "title": "Transfer Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TransferView"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "The request was refused",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/files/transfers/{transfer_id}/retry": {
+   "post": {
+    "tags": [
+     "Files"
+    ],
+    "summary": "Offer a failed transfer again",
+    "operationId": "retry_api_v1_files_transfers__transfer_id__retry_post",
+    "parameters": [
+     {
+      "name": "transfer_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9a-f]{32}$",
+       "title": "Transfer Id"
+      }
+     }
+    ],
+    "responses": {
+     "202": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TransferView"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "The request was refused",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/files/open-folder": {
+   "post": {
+    "tags": [
+     "Files"
+    ],
+    "summary": "Open the download folder in Explorer",
+    "operationId": "open_folder_api_v1_files_open_folder_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OkResponse"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "The request was refused",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/files/{file_id}/download": {
+   "get": {
+    "tags": [
+     "Files"
+    ],
+    "summary": "Download a file this hub received",
+    "operationId": "download_api_v1_files__file_id__download_get",
+    "parameters": [
+     {
+      "name": "file_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9a-f]{32}$",
+       "title": "File Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "description": "The request was refused",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/files/offers": {
+   "post": {
+    "tags": [
+     "Files",
+     "Hub to hub"
+    ],
+    "summary": "Offer files to this hub",
+    "operationId": "offer_api_v1_files_offers_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FileOffer"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "202": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OfferResponse"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "The request was refused",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/files/offers/{transfer_id}": {
+   "get": {
+    "tags": [
+     "Files",
+     "Hub to hub"
+    ],
+    "summary": "Check an offer and where to resume",
+    "operationId": "offer_status_api_v1_files_offers__transfer_id__get",
+    "parameters": [
+     {
+      "name": "transfer_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9a-f]{32}$",
+       "title": "Transfer Id"
+      }
+     },
+     {
+      "name": "X-LGH-Transfer",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "maxLength": 128,
+       "default": "",
+       "title": "X-Lgh-Transfer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OfferStatus"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "The request was refused",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/files/offers/{transfer_id}/cancel": {
+   "post": {
+    "tags": [
+     "Files",
+     "Hub to hub"
+    ],
+    "summary": "Withdraw an offer",
+    "operationId": "withdraw_api_v1_files_offers__transfer_id__cancel_post",
+    "parameters": [
+     {
+      "name": "transfer_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9a-f]{32}$",
+       "title": "Transfer Id"
+      }
+     },
+     {
+      "name": "X-LGH-Transfer",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "maxLength": 128,
+       "default": "",
+       "title": "X-Lgh-Transfer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OkResponse"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "The request was refused",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/files/upload": {
+   "post": {
+    "tags": [
+     "Files",
+     "Hub to hub"
+    ],
+    "summary": "Stream the contents of one approved file",
+    "description": "The raw body is written to disk as it arrives. ``offset`` continues an interrupted upload.",
+    "operationId": "upload_api_v1_files_upload_post",
+    "parameters": [
+     {
+      "name": "transfer_id",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9a-f]{32}$",
+       "title": "Transfer Id"
+      }
+     },
+     {
+      "name": "index",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "title": "Index"
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0,
+       "title": "Offset"
+      }
+     },
+     {
+      "name": "X-LGH-Transfer",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "maxLength": 128,
+       "default": "",
+       "title": "X-Lgh-Transfer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UploadResponse"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "The request was refused",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/files/offers/{transfer_id}/items/{index}/complete": {
+   "post": {
+    "tags": [
+     "Files",
+     "Hub to hub"
+    ],
+    "summary": "Verify a file's SHA-256",
+    "operationId": "complete_api_v1_files_offers__transfer_id__items__index__complete_post",
+    "parameters": [
+     {
+      "name": "transfer_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9a-f]{32}$",
+       "title": "Transfer Id"
+      }
+     },
+     {
+      "name": "index",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "title": "Index"
+      }
+     },
+     {
+      "name": "X-LGH-Transfer",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "maxLength": 128,
+       "default": "",
+       "title": "X-Lgh-Transfer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CompleteRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CompleteResponse"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "The request was refused",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/cs2/installation": {
+   "get": {
+    "tags": [
+     "CS2 server"
+    ],
+    "summary": "Detect Steam, SteamCMD and CS2",
+    "operationId": "installation_api_v1_cs2_installation_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InstallationStatus"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "The request was refused",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/cs2/instructions": {
+   "get": {
+    "tags": [
+     "CS2 server"
+    ],
+    "summary": "How to install a dedicated server",
+    "operationId": "instructions_api_v1_cs2_instructions_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/InstallStep"
+         },
+         "type": "array",
+         "title": "Response Instructions Api V1 Cs2 Instructions Get"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "The request was refused",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/cs2/status": {
+   "get": {
+    "tags": [
+     "CS2 server"
+    ],
+    "summary": "Status of the local game server",
+    "operationId": "status_api_v1_cs2_status_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerStatus"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "The request was refused",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/cs2/logs": {
+   "get": {
+    "tags": [
+     "CS2 server"
+    ],
+    "summary": "Recent output of the game server",
+    "operationId": "logs_api_v1_cs2_logs_get",
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 2000,
+       "minimum": 1,
+       "default": 500,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": true
+         },
+         "title": "Response Logs Api V1 Cs2 Logs Get"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "The request was refused",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/settings": {
+   "get": {
+    "tags": [
+     "Settings"
+    ],
+    "summary": "Read settings",
+    "operationId": "read_settings_api_v1_settings_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SettingsResponse"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "The request was refused",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "tags": [
+     "Settings"
+    ],
+    "summary": "Change settings",
+    "operationId": "change_settings_api_v1_settings_patch",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SettingsUpdate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SettingsResponse"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "The request was refused",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/settings/browse": {
+   "post": {
+    "tags": [
+     "Settings"
+    ],
+    "summary": "Choose a folder in a native dialog and save it",
+    "operationId": "browse_api_v1_settings_browse_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BrowseRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SettingsResponse"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "The request was refused",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "AppSettings": {
+    "properties": {
+     "first_run_completed": {
+      "type": "boolean",
+      "title": "First Run Completed",
+      "default": false
+     },
+     "device": {
+      "$ref": "#/components/schemas/DeviceSettings"
+     },
+     "network": {
+      "$ref": "#/components/schemas/NetworkSettings"
+     },
+     "discovery": {
+      "$ref": "#/components/schemas/DiscoverySettings"
+     },
+     "files": {
+      "$ref": "#/components/schemas/FileSettings"
+     },
+     "cs2": {
+      "$ref": "#/components/schemas/CS2Settings"
+     }
+    },
+    "type": "object",
+    "title": "AppSettings"
+   },
+   "BrowseRequest": {
+    "properties": {
+     "field": {
+      "type": "string",
+      "enum": [
+       "download_dir",
+       "cs2_server_dir"
+      ],
+      "title": "Field"
+     }
+    },
+    "type": "object",
+    "required": [
+     "field"
+    ],
+    "title": "BrowseRequest"
+   },
+   "CS2Settings": {
+    "properties": {
+     "server_dir": {
+      "type": "string",
+      "maxLength": 240,
+      "title": "Server Dir",
+      "default": ""
+     },
+     "steamcmd_path": {
+      "type": "string",
+      "maxLength": 240,
+      "title": "Steamcmd Path",
+      "default": ""
+     },
+     "port": {
+      "type": "integer",
+      "maximum": 65535.0,
+      "minimum": 1024.0,
+      "title": "Port",
+      "default": 27015
+     },
+     "port_range_end": {
+      "type": "integer",
+      "maximum": 65535.0,
+      "minimum": 1024.0,
+      "title": "Port Range End",
+      "default": 27030
+     },
+     "ready_timeout_seconds": {
+      "type": "integer",
+      "maximum": 1800.0,
+      "minimum": 5.0,
+      "title": "Ready Timeout Seconds",
+      "default": 180
+     },
+     "launch_client_on_join": {
+      "type": "boolean",
+      "title": "Launch Client On Join",
+      "default": true
+     }
+    },
+    "type": "object",
+    "title": "CS2Settings"
+   },
+   "CompleteRequest": {
+    "properties": {
+     "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Sha256"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "sha256"
+    ],
+    "title": "CompleteRequest"
+   },
+   "CompleteResponse": {
+    "properties": {
+     "verified": {
+      "type": "boolean",
+      "title": "Verified",
+      "default": true,
+      "enum": [
+       true
+      ]
+     },
+     "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Sha256"
+     }
+    },
+    "type": "object",
+    "required": [
+     "sha256"
+    ],
+    "title": "CompleteResponse"
+   },
+   "ConnectionInfo": {
+    "properties": {
+     "ip": {
+      "type": "string",
+      "title": "Ip"
+     },
+     "port": {
+      "type": "integer",
+      "maximum": 65535.0,
+      "minimum": 1.0,
+      "title": "Port"
+     },
+     "game_password": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,32}$",
+      "title": "Game Password",
+      "nullable": true
+     }
+    },
+    "type": "object",
+    "required": [
+     "ip",
+     "port"
+    ],
+    "title": "ConnectionInfo",
+    "description": "Everything a player needs to reach the actual game server."
+   },
+   "Device": {
+    "properties": {
+     "device_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$",
+      "title": "Device Id"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Name"
+     },
+     "version": {
+      "type": "string",
+      "maxLength": 20,
+      "minLength": 1,
+      "pattern": "^[0-9A-Za-z.+-]+$",
+      "title": "Version"
+     },
+     "http_port": {
+      "type": "integer",
+      "maximum": 65535.0,
+      "minimum": 1.0,
+      "title": "Http Port"
+     },
+     "capabilities": {
+      "items": {
+       "type": "string",
+       "maxLength": 32,
+       "pattern": "^[a-z0-9_-]+$"
+      },
+      "type": "array",
+      "maxItems": 16,
+      "title": "Capabilities"
+     },
+     "ip": {
+      "type": "string",
+      "title": "Ip"
+     },
+     "addresses": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Addresses"
+     },
+     "state": {
+      "$ref": "#/components/schemas/DeviceState",
+      "default": "discovered"
+     },
+     "state_reason": {
+      "type": "string",
+      "title": "State Reason",
+      "default": ""
+     },
+     "latency_ms": {
+      "type": "number",
+      "title": "Latency Ms",
+      "nullable": true
+     },
+     "first_seen": {
+      "type": "number",
+      "title": "First Seen"
+     },
+     "last_seen": {
+      "type": "number",
+      "title": "Last Seen"
+     }
+    },
+    "type": "object",
+    "required": [
+     "device_id",
+     "name",
+     "version",
+     "http_port",
+     "ip"
+    ],
+    "title": "Device",
+    "description": "A remote hub as known by this computer."
+   },
+   "DeviceIdentity": {
+    "properties": {
+     "device_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$",
+      "title": "Device Id"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Name"
+     },
+     "version": {
+      "type": "string",
+      "maxLength": 20,
+      "minLength": 1,
+      "pattern": "^[0-9A-Za-z.+-]+$",
+      "title": "Version"
+     },
+     "http_port": {
+      "type": "integer",
+      "maximum": 65535.0,
+      "minimum": 1.0,
+      "title": "Http Port"
+     },
+     "capabilities": {
+      "items": {
+       "type": "string",
+       "maxLength": 32,
+       "pattern": "^[a-z0-9_-]+$"
+      },
+      "type": "array",
+      "maxItems": 16,
+      "title": "Capabilities"
+     }
+    },
+    "type": "object",
+    "required": [
+     "device_id",
+     "name",
+     "version",
+     "http_port"
+    ],
+    "title": "DeviceIdentity",
+    "description": "What a hub tells others about itself."
+   },
+   "DeviceList": {
+    "properties": {
+     "devices": {
+      "items": {
+       "$ref": "#/components/schemas/Device"
+      },
+      "type": "array",
+      "title": "Devices"
+     }
+    },
+    "type": "object",
+    "required": [
+     "devices"
+    ],
+    "title": "DeviceList"
+   },
+   "DeviceSettings": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Name"
+     }
+    },
+    "type": "object",
+    "title": "DeviceSettings"
+   },
+   "DeviceState": {
+    "type": "string",
+    "enum": [
+     "discovered",
+     "connected",
+     "unreachable"
+    ],
+    "title": "DeviceState"
+   },
+   "DiscoverySettings": {
+    "properties": {
+     "port": {
+      "type": "integer",
+      "maximum": 65535.0,
+      "minimum": 1024.0,
+      "title": "Port",
+      "default": 8766
+     },
+     "interval_seconds": {
+      "type": "number",
+      "maximum": 60.0,
+      "minimum": 0.2,
+      "title": "Interval Seconds",
+      "default": 3.0
+     },
+     "timeout_seconds": {
+      "type": "number",
+      "maximum": 600.0,
+      "minimum": 0.5,
+      "title": "Timeout Seconds",
+      "default": 12.0
+     },
+     "static_peers": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "maxItems": 32,
+      "title": "Static Peers"
+     },
+     "shared_port": {
+      "type": "boolean",
+      "title": "Shared Port",
+      "default": false
+     }
+    },
+    "type": "object",
+    "title": "DiscoverySettings"
+   },
+   "ErrorBody": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "message": {
+      "type": "string",
+      "title": "Message"
+     },
+     "details": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array",
+      "title": "Details",
+      "nullable": true
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "message"
+    ],
+    "title": "ErrorBody"
+   },
+   "ErrorResponse": {
+    "properties": {
+     "error": {
+      "$ref": "#/components/schemas/ErrorBody"
+     }
+    },
+    "type": "object",
+    "required": [
+     "error"
+    ],
+    "title": "ErrorResponse"
+   },
+   "FileItem": {
+    "properties": {
+     "path": {
+      "type": "string",
+      "maxLength": 1024,
+      "minLength": 1,
+      "title": "Path"
+     },
+     "size": {
+      "type": "integer",
+      "maximum": 1125899906842624.0,
+      "minimum": 0.0,
+      "title": "Size"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "path",
+     "size"
+    ],
+    "title": "FileItem"
+   },
+   "FileOffer": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/FileItem"
+      },
+      "type": "array",
+      "maxItems": 5000,
+      "minItems": 1,
+      "title": "Items"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "items"
+    ],
+    "title": "FileOffer"
+   },
+   "FileSettings": {
+    "properties": {
+     "download_dir": {
+      "type": "string",
+      "maxLength": 240,
+      "minLength": 1,
+      "title": "Download Dir"
+     },
+     "max_transfer_gb": {
+      "type": "number",
+      "maximum": 10000.0,
+      "exclusiveMinimum": true,
+      "title": "Max Transfer Gb",
+      "default": 200.0,
+      "minimum": 0.0
+     },
+     "approval_timeout_seconds": {
+      "type": "integer",
+      "maximum": 3600.0,
+      "minimum": 10.0,
+      "title": "Approval Timeout Seconds",
+      "default": 180
+     },
+     "resume_window_seconds": {
+      "type": "integer",
+      "maximum": 3600.0,
+      "minimum": 5.0,
+      "title": "Resume Window Seconds",
+      "default": 120
+     }
+    },
+    "type": "object",
+    "title": "FileSettings"
+   },
+   "FilesResponse": {
+    "properties": {
+     "transfers": {
+      "items": {
+       "$ref": "#/components/schemas/TransferView"
+      },
+      "type": "array",
+      "title": "Transfers"
+     },
+     "received": {
+      "items": {
+       "$ref": "#/components/schemas/ReceivedFile"
+      },
+      "type": "array",
+      "title": "Received"
+     },
+     "download_dir": {
+      "type": "string",
+      "title": "Download Dir"
+     }
+    },
+    "type": "object",
+    "required": [
+     "transfers",
+     "received",
+     "download_dir"
+    ],
+    "title": "FilesResponse"
+   },
+   "GameMode": {
+    "type": "string",
+    "enum": [
+     "competitive",
+     "casual",
+     "deathmatch",
+     "wingman",
+     "armsrace"
+    ],
+    "title": "GameMode",
+    "description": "Values accepted by the ``game_alias`` command in the CS2 build this was verified against."
+   },
+   "GameServerConfig": {
+    "properties": {
+     "server_name": {
+      "type": "string",
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Server Name",
+      "default": "Hearth"
+     },
+     "map": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]{3,64}$",
+      "title": "Map",
+      "default": "de_dust2"
+     },
+     "mode": {
+      "$ref": "#/components/schemas/GameMode",
+      "default": "competitive"
+     },
+     "max_players": {
+      "type": "integer",
+      "maximum": 64.0,
+      "minimum": 2.0,
+      "title": "Max Players",
+      "default": 10
+     },
+     "game_password": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,32}$",
+      "title": "Game Password",
+      "nullable": true
+     },
+     "bots": {
+      "type": "boolean",
+      "title": "Bots",
+      "default": false
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "GameServerConfig"
+   },
+   "Health": {
+    "properties": {
+     "device_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$",
+      "title": "Device Id"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Name"
+     },
+     "version": {
+      "type": "string",
+      "maxLength": 20,
+      "minLength": 1,
+      "pattern": "^[0-9A-Za-z.+-]+$",
+      "title": "Version"
+     },
+     "http_port": {
+      "type": "integer",
+      "maximum": 65535.0,
+      "minimum": 1.0,
+      "title": "Http Port"
+     },
+     "capabilities": {
+      "items": {
+       "type": "string",
+       "maxLength": 32,
+       "pattern": "^[a-z0-9_-]+$"
+      },
+      "type": "array",
+      "maxItems": 16,
+      "title": "Capabilities"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status",
+      "default": "ok",
+      "enum": [
+       "ok"
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "device_id",
+     "name",
+     "version",
+     "http_port"
+    ],
+    "title": "Health"
+   },
+   "InstallStep": {
+    "properties": {
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "detail": {
+      "type": "string",
+      "title": "Detail"
+     },
+     "command": {
+      "type": "string",
+      "title": "Command",
+      "nullable": true
+     },
+     "url": {
+      "type": "string",
+      "title": "Url",
+      "nullable": true
+     }
+    },
+    "type": "object",
+    "required": [
+     "title",
+     "detail"
+    ],
+    "title": "InstallStep"
+   },
+   "InstallationStatus": {
+    "properties": {
+     "server_found": {
+      "type": "boolean",
+      "title": "Server Found"
+     },
+     "server_path": {
+      "type": "string",
+      "title": "Server Path",
+      "nullable": true
+     },
+     "server_source": {
+      "type": "string",
+      "title": "Server Source",
+      "nullable": true
+     },
+     "build_id": {
+      "type": "string",
+      "title": "Build Id",
+      "nullable": true
+     },
+     "maps": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Maps"
+     },
+     "steamcmd_found": {
+      "type": "boolean",
+      "title": "Steamcmd Found"
+     },
+     "steamcmd_path": {
+      "type": "string",
+      "title": "Steamcmd Path",
+      "nullable": true
+     },
+     "steam_found": {
+      "type": "boolean",
+      "title": "Steam Found"
+     },
+     "client_installed": {
+      "type": "boolean",
+      "title": "Client Installed"
+     },
+     "client_running": {
+      "type": "boolean",
+      "title": "Client Running"
+     },
+     "problems": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Problems"
+     }
+    },
+    "type": "object",
+    "required": [
+     "server_found",
+     "steamcmd_found",
+     "steam_found",
+     "client_installed",
+     "client_running"
+    ],
+    "title": "InstallationStatus"
+   },
+   "InterfaceView": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "ip": {
+      "type": "string",
+      "title": "Ip"
+     },
+     "kind": {
+      "type": "string",
+      "title": "Kind"
+     },
+     "active": {
+      "type": "boolean",
+      "title": "Active"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "ip",
+     "kind",
+     "active"
+    ],
+    "title": "InterfaceView"
+   },
+   "JoinRequest": {
+    "properties": {
+     "password": {
+      "type": "string",
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Password",
+      "nullable": true
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "JoinRequest"
+   },
+   "JoinResponse": {
+    "properties": {
+     "session": {
+      "$ref": "#/components/schemas/SessionInfo"
+     },
+     "member_token": {
+      "type": "string",
+      "maxLength": 128,
+      "minLength": 16,
+      "title": "Member Token"
+     },
+     "connection": {
+      "allOf": [
+       {
+        "$ref": "#/components/schemas/ConnectionInfo"
+       }
+      ],
+      "nullable": true
+     }
+    },
+    "type": "object",
+    "required": [
+     "session",
+     "member_token"
+    ],
+    "title": "JoinResponse",
+    "description": "Returned to a joining hub. ``connection`` is null until the server is ready."
+   },
+   "LaunchResponse": {
+    "properties": {
+     "method": {
+      "type": "string",
+      "title": "Method"
+     },
+     "message": {
+      "type": "string",
+      "title": "Message"
+     },
+     "command": {
+      "type": "string",
+      "title": "Command"
+     }
+    },
+    "type": "object",
+    "required": [
+     "method",
+     "message",
+     "command"
+    ],
+    "title": "LaunchResponse"
+   },
+   "LocalJoinResponse": {
+    "properties": {
+     "session": {
+      "$ref": "#/components/schemas/SessionView"
+     },
+     "launch_message": {
+      "type": "string",
+      "title": "Launch Message",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "session"
+    ],
+    "title": "LocalJoinResponse"
+   },
+   "Member": {
+    "properties": {
+     "device_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$",
+      "title": "Device Id"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Name"
+     },
+     "is_host": {
+      "type": "boolean",
+      "title": "Is Host",
+      "default": false
+     },
+     "state": {
+      "$ref": "#/components/schemas/MemberState",
+      "default": "joined"
+     },
+     "joined_at": {
+      "type": "number",
+      "title": "Joined At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "device_id",
+     "name",
+     "joined_at"
+    ],
+    "title": "Member"
+   },
+   "MemberSessionResponse": {
+    "properties": {
+     "session": {
+      "$ref": "#/components/schemas/SessionInfo"
+     },
+     "connection": {
+      "allOf": [
+       {
+        "$ref": "#/components/schemas/ConnectionInfo"
+       }
+      ],
+      "nullable": true
+     }
+    },
+    "type": "object",
+    "required": [
+     "session"
+    ],
+    "title": "MemberSessionResponse"
+   },
+   "MemberState": {
+    "type": "string",
+    "enum": [
+     "joined",
+     "launching",
+     "in_game",
+     "disconnected"
+    ],
+    "title": "MemberState"
+   },
+   "MemberStatusRequest": {
+    "properties": {
+     "state": {
+      "type": "string",
+      "enum": [
+       "joined",
+       "launching"
+      ],
+      "title": "State"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "state"
+    ],
+    "title": "MemberStatusRequest"
+   },
+   "Message": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "device_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$",
+      "title": "Device Id"
+     },
+     "device_name": {
+      "type": "string",
+      "title": "Device Name"
+     },
+     "direction": {
+      "type": "string",
+      "enum": [
+       "incoming",
+       "outgoing"
+      ],
+      "title": "Direction"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "ts": {
+      "type": "number",
+      "title": "Ts"
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "sending",
+       "delivered",
+       "failed"
+      ],
+      "title": "State"
+     },
+     "error": {
+      "type": "string",
+      "title": "Error",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "device_id",
+     "device_name",
+     "direction",
+     "text",
+     "ts",
+     "state"
+    ],
+    "title": "Message"
+   },
+   "MessageIn": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$",
+      "title": "Id"
+     },
+     "text": {
+      "type": "string",
+      "maxLength": 1000,
+      "minLength": 1,
+      "title": "Text"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "id",
+     "text"
+    ],
+    "title": "MessageIn",
+    "description": "A chat message sent from one hub to another."
+   },
+   "MessageList": {
+    "properties": {
+     "messages": {
+      "items": {
+       "$ref": "#/components/schemas/Message"
+      },
+      "type": "array",
+      "title": "Messages"
+     }
+    },
+    "type": "object",
+    "required": [
+     "messages"
+    ],
+    "title": "MessageList"
+   },
+   "MessageSend": {
+    "properties": {
+     "device_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$",
+      "title": "Device Id"
+     },
+     "text": {
+      "type": "string",
+      "maxLength": 1000,
+      "minLength": 1,
+      "title": "Text"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "device_id",
+     "text"
+    ],
+    "title": "MessageSend"
+   },
+   "NetworkSettings": {
+    "properties": {
+     "http_port": {
+      "type": "integer",
+      "maximum": 65535.0,
+      "minimum": 1024.0,
+      "title": "Http Port",
+      "default": 8765
+     },
+     "http_port_attempts": {
+      "type": "integer",
+      "maximum": 20.0,
+      "minimum": 1.0,
+      "title": "Http Port Attempts",
+      "default": 6
+     },
+     "interface_mode": {
+      "type": "string",
+      "enum": [
+       "auto",
+       "selected"
+      ],
+      "title": "Interface Mode",
+      "default": "auto"
+     },
+     "selected_interfaces": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "maxItems": 32,
+      "title": "Selected Interfaces"
+     }
+    },
+    "type": "object",
+    "title": "NetworkSettings"
+   },
+   "NetworkStatus": {
+    "properties": {
+     "state": {
+      "type": "string",
+      "enum": [
+       "online",
+       "degraded",
+       "offline"
+      ],
+      "title": "State"
+     },
+     "primary_ip": {
+      "type": "string",
+      "title": "Primary Ip",
+      "nullable": true
+     },
+     "interfaces": {
+      "items": {
+       "$ref": "#/components/schemas/InterfaceView"
+      },
+      "type": "array",
+      "title": "Interfaces"
+     },
+     "http_port": {
+      "type": "integer",
+      "title": "Http Port"
+     },
+     "discovery_port": {
+      "type": "integer",
+      "title": "Discovery Port"
+     },
+     "problems": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Problems"
+     },
+     "firewall_rules": {
+      "type": "boolean",
+      "title": "Firewall Rules",
+      "nullable": true
+     }
+    },
+    "type": "object",
+    "required": [
+     "state",
+     "primary_ip",
+     "interfaces",
+     "http_port",
+     "discovery_port",
+     "problems"
+    ],
+    "title": "NetworkStatus"
+   },
+   "OfferResponse": {
+    "properties": {
+     "transfer_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$",
+      "title": "Transfer Id"
+     },
+     "token": {
+      "type": "string",
+      "maxLength": 128,
+      "minLength": 16,
+      "title": "Token"
+     },
+     "state": {
+      "$ref": "#/components/schemas/TransferState"
+     }
+    },
+    "type": "object",
+    "required": [
+     "transfer_id",
+     "token",
+     "state"
+    ],
+    "title": "OfferResponse"
+   },
+   "OfferStatus": {
+    "properties": {
+     "transfer_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$",
+      "title": "Transfer Id"
+     },
+     "state": {
+      "$ref": "#/components/schemas/TransferState"
+     },
+     "error": {
+      "type": "string",
+      "maxLength": 500,
+      "title": "Error",
+      "default": ""
+     },
+     "received": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "maxItems": 5000,
+      "title": "Received"
+     },
+     "verified": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "maxItems": 5000,
+      "title": "Verified"
+     }
+    },
+    "type": "object",
+    "required": [
+     "transfer_id",
+     "state",
+     "received",
+     "verified"
+    ],
+    "title": "OfferStatus",
+    "description": "Lets the sender see the decision and where to resume."
+   },
+   "OkResponse": {
+    "properties": {
+     "ok": {
+      "type": "boolean",
+      "title": "Ok",
+      "default": true,
+      "enum": [
+       true
+      ]
+     }
+    },
+    "type": "object",
+    "title": "OkResponse"
+   },
+   "Player": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "address": {
+      "type": "string",
+      "title": "Address",
+      "nullable": true
+     },
+     "ping_ms": {
+      "type": "integer",
+      "title": "Ping Ms",
+      "default": 0
+     },
+     "state": {
+      "type": "string",
+      "title": "State",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "name"
+    ],
+    "title": "Player"
+   },
+   "PlayerConnection": {
+    "properties": {
+     "address": {
+      "type": "string",
+      "title": "Address"
+     },
+     "command": {
+      "type": "string",
+      "title": "Command"
+     },
+     "verified": {
+      "type": "boolean",
+      "title": "Verified",
+      "default": false
+     },
+     "latency_ms": {
+      "type": "number",
+      "title": "Latency Ms",
+      "nullable": true
+     },
+     "detail": {
+      "type": "string",
+      "title": "Detail",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "address",
+     "command"
+    ],
+    "title": "PlayerConnection",
+    "description": "Connection details for the local UI, with ready-to-use commands."
+   },
+   "ProbeRequest": {
+    "properties": {
+     "ip": {
+      "type": "string",
+      "maxLength": 15,
+      "minLength": 7,
+      "title": "Ip"
+     },
+     "remember": {
+      "type": "boolean",
+      "title": "Remember",
+      "default": true
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "ip"
+    ],
+    "title": "ProbeRequest"
+   },
+   "ReceivedFile": {
+    "properties": {
+     "file_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$",
+      "title": "File Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "size": {
+      "type": "integer",
+      "title": "Size"
+     },
+     "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Sha256"
+     },
+     "from_name": {
+      "type": "string",
+      "title": "From Name"
+     },
+     "received_at": {
+      "type": "number",
+      "title": "Received At"
+     },
+     "available": {
+      "type": "boolean",
+      "title": "Available",
+      "default": true
+     }
+    },
+    "type": "object",
+    "required": [
+     "file_id",
+     "name",
+     "size",
+     "sha256",
+     "from_name",
+     "received_at"
+    ],
+    "title": "ReceivedFile"
+   },
+   "SelectRequest": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "enum": [
+       "files",
+       "folder"
+      ],
+      "title": "Kind"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "kind"
+    ],
+    "title": "SelectRequest"
+   },
+   "Selection": {
+    "properties": {
+     "selection_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$",
+      "title": "Selection Id",
+      "nullable": true
+     },
+     "title": {
+      "type": "string",
+      "title": "Title",
+      "default": ""
+     },
+     "file_count": {
+      "type": "integer",
+      "title": "File Count",
+      "default": 0
+     },
+     "total_bytes": {
+      "type": "integer",
+      "title": "Total Bytes",
+      "default": 0
+     },
+     "skipped": {
+      "type": "integer",
+      "title": "Skipped",
+      "default": 0
+     }
+    },
+    "type": "object",
+    "title": "Selection",
+    "description": "Files chosen in a native dialog. The UI only ever sees this opaque ID, not paths."
+   },
+   "SendRequest": {
+    "properties": {
+     "device_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$",
+      "title": "Device Id"
+     },
+     "selection_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$",
+      "title": "Selection Id"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "device_id",
+     "selection_id"
+    ],
+    "title": "SendRequest"
+   },
+   "SendResponse": {
+    "properties": {
+     "transfer": {
+      "$ref": "#/components/schemas/TransferView"
+     }
+    },
+    "type": "object",
+    "required": [
+     "transfer"
+    ],
+    "title": "SendResponse"
+   },
+   "ServerState": {
+    "type": "string",
+    "enum": [
+     "stopped",
+     "starting",
+     "ready",
+     "stopping",
+     "failed"
+    ],
+    "title": "ServerState"
+   },
+   "ServerStatus": {
+    "properties": {
+     "state": {
+      "$ref": "#/components/schemas/ServerState",
+      "default": "stopped"
+     },
+     "detail": {
+      "type": "string",
+      "title": "Detail",
+      "default": ""
+     },
+     "session_id": {
+      "type": "string",
+      "title": "Session Id",
+      "nullable": true
+     },
+     "pid": {
+      "type": "integer",
+      "title": "Pid",
+      "nullable": true
+     },
+     "ip": {
+      "type": "string",
+      "title": "Ip",
+      "nullable": true
+     },
+     "port": {
+      "type": "integer",
+      "title": "Port",
+      "nullable": true
+     },
+     "server_name": {
+      "type": "string",
+      "title": "Server Name",
+      "nullable": true
+     },
+     "map": {
+      "type": "string",
+      "title": "Map",
+      "nullable": true
+     },
+     "mode": {
+      "allOf": [
+       {
+        "$ref": "#/components/schemas/GameMode"
+       }
+      ],
+      "nullable": true
+     },
+     "max_players": {
+      "type": "integer",
+      "title": "Max Players",
+      "nullable": true
+     },
+     "players": {
+      "items": {
+       "$ref": "#/components/schemas/Player"
+      },
+      "type": "array",
+      "title": "Players",
+      "nullable": true
+     },
+     "bots": {
+      "type": "integer",
+      "title": "Bots",
+      "nullable": true
+     },
+     "responding": {
+      "type": "boolean",
+      "title": "Responding",
+      "default": false
+     },
+     "started_at": {
+      "type": "number",
+      "title": "Started At",
+      "nullable": true
+     },
+     "ready_at": {
+      "type": "number",
+      "title": "Ready At",
+      "nullable": true
+     }
+    },
+    "type": "object",
+    "title": "ServerStatus"
+   },
+   "SessionCreate": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Name"
+     },
+     "game": {
+      "type": "string",
+      "title": "Game",
+      "default": "cs2",
+      "enum": [
+       "cs2"
+      ]
+     },
+     "source": {
+      "type": "string",
+      "enum": [
+       "practice",
+       "dedicated"
+      ],
+      "title": "Source",
+      "default": "dedicated"
+     },
+     "password": {
+      "type": "string",
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Password",
+      "nullable": true
+     },
+     "server": {
+      "$ref": "#/components/schemas/GameServerConfig"
+     },
+     "auto_start": {
+      "type": "boolean",
+      "title": "Auto Start",
+      "default": true
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name"
+    ],
+    "title": "SessionCreate"
+   },
+   "SessionInfo": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Name"
+     },
+     "game": {
+      "type": "string",
+      "title": "Game",
+      "enum": [
+       "cs2"
+      ]
+     },
+     "source": {
+      "type": "string",
+      "enum": [
+       "practice",
+       "dedicated"
+      ],
+      "title": "Source",
+      "default": "dedicated"
+     },
+     "room_answers": {
+      "type": "boolean",
+      "title": "Room Answers",
+      "default": false
+     },
+     "host_device_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$",
+      "title": "Host Device Id"
+     },
+     "host_name": {
+      "type": "string",
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Host Name"
+     },
+     "state": {
+      "$ref": "#/components/schemas/SessionState"
+     },
+     "state_detail": {
+      "type": "string",
+      "maxLength": 500,
+      "title": "State Detail",
+      "default": ""
+     },
+     "created_at": {
+      "type": "number",
+      "title": "Created At"
+     },
+     "password_required": {
+      "type": "boolean",
+      "title": "Password Required"
+     },
+     "map": {
+      "type": "string",
+      "maxLength": 64,
+      "title": "Map"
+     },
+     "mode": {
+      "$ref": "#/components/schemas/GameMode"
+     },
+     "max_players": {
+      "type": "integer",
+      "maximum": 64.0,
+      "minimum": 1.0,
+      "title": "Max Players"
+     },
+     "members": {
+      "items": {
+       "$ref": "#/components/schemas/Member"
+      },
+      "type": "array",
+      "maxItems": 128,
+      "title": "Members"
+     },
+     "players_in_game": {
+      "type": "integer",
+      "title": "Players In Game",
+      "nullable": true
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "game",
+     "host_device_id",
+     "host_name",
+     "state",
+     "created_at",
+     "password_required",
+     "map",
+     "mode",
+     "max_players"
+    ],
+    "title": "SessionInfo",
+    "description": "What every hub on the LAN may see. Contains no passwords and no connection details."
+   },
+   "SessionState": {
+    "type": "string",
+    "enum": [
+     "created",
+     "room_open",
+     "server_starting",
+     "server_ready",
+     "server_stopped",
+     "server_failed"
+    ],
+    "title": "SessionState"
+   },
+   "SessionView": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Name"
+     },
+     "game": {
+      "type": "string",
+      "title": "Game",
+      "enum": [
+       "cs2"
+      ]
+     },
+     "source": {
+      "type": "string",
+      "enum": [
+       "practice",
+       "dedicated"
+      ],
+      "title": "Source",
+      "default": "dedicated"
+     },
+     "room_answers": {
+      "type": "boolean",
+      "title": "Room Answers",
+      "default": false
+     },
+     "host_device_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$",
+      "title": "Host Device Id"
+     },
+     "host_name": {
+      "type": "string",
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Host Name"
+     },
+     "state": {
+      "$ref": "#/components/schemas/SessionState"
+     },
+     "state_detail": {
+      "type": "string",
+      "maxLength": 500,
+      "title": "State Detail",
+      "default": ""
+     },
+     "created_at": {
+      "type": "number",
+      "title": "Created At"
+     },
+     "password_required": {
+      "type": "boolean",
+      "title": "Password Required"
+     },
+     "map": {
+      "type": "string",
+      "maxLength": 64,
+      "title": "Map"
+     },
+     "mode": {
+      "$ref": "#/components/schemas/GameMode"
+     },
+     "max_players": {
+      "type": "integer",
+      "maximum": 64.0,
+      "minimum": 1.0,
+      "title": "Max Players"
+     },
+     "members": {
+      "items": {
+       "$ref": "#/components/schemas/Member"
+      },
+      "type": "array",
+      "maxItems": 128,
+      "title": "Members"
+     },
+     "players_in_game": {
+      "type": "integer",
+      "title": "Players In Game",
+      "nullable": true
+     },
+     "is_host": {
+      "type": "boolean",
+      "title": "Is Host",
+      "default": false
+     },
+     "joined": {
+      "type": "boolean",
+      "title": "Joined",
+      "default": false
+     },
+     "host_reachable": {
+      "type": "boolean",
+      "title": "Host Reachable",
+      "default": true
+     },
+     "announced": {
+      "type": "boolean",
+      "title": "Announced",
+      "default": true
+     },
+     "connection": {
+      "allOf": [
+       {
+        "$ref": "#/components/schemas/PlayerConnection"
+       }
+      ],
+      "nullable": true
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "game",
+     "host_device_id",
+     "host_name",
+     "state",
+     "created_at",
+     "password_required",
+     "map",
+     "mode",
+     "max_players"
+    ],
+    "title": "SessionView",
+    "description": "A session as shown to the local user."
+   },
+   "SettingsResponse": {
+    "properties": {
+     "settings": {
+      "$ref": "#/components/schemas/AppSettings"
+     },
+     "restart_required": {
+      "type": "boolean",
+      "title": "Restart Required"
+     },
+     "data_dir": {
+      "type": "string",
+      "title": "Data Dir"
+     }
+    },
+    "type": "object",
+    "required": [
+     "settings",
+     "restart_required",
+     "data_dir"
+    ],
+    "title": "SettingsResponse"
+   },
+   "SettingsUpdate": {
+    "properties": {
+     "first_run_completed": {
+      "type": "boolean",
+      "title": "First Run Completed",
+      "nullable": true
+     },
+     "device_name": {
+      "type": "string",
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Device Name",
+      "nullable": true
+     },
+     "http_port": {
+      "type": "integer",
+      "maximum": 65535.0,
+      "minimum": 1024.0,
+      "title": "Http Port",
+      "nullable": true
+     },
+     "interface_mode": {
+      "type": "string",
+      "enum": [
+       "auto",
+       "selected"
+      ],
+      "title": "Interface Mode",
+      "nullable": true
+     },
+     "selected_interfaces": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "maxItems": 32,
+      "title": "Selected Interfaces",
+      "nullable": true
+     },
+     "discovery_port": {
+      "type": "integer",
+      "maximum": 65535.0,
+      "minimum": 1024.0,
+      "title": "Discovery Port",
+      "nullable": true
+     },
+     "discovery_interval_seconds": {
+      "type": "number",
+      "maximum": 60.0,
+      "minimum": 1.0,
+      "title": "Discovery Interval Seconds",
+      "nullable": true
+     },
+     "discovery_timeout_seconds": {
+      "type": "number",
+      "maximum": 600.0,
+      "minimum": 3.0,
+      "title": "Discovery Timeout Seconds",
+      "nullable": true
+     },
+     "download_dir": {
+      "type": "string",
+      "maxLength": 240,
+      "minLength": 1,
+      "title": "Download Dir",
+      "nullable": true
+     },
+     "max_transfer_gb": {
+      "type": "number",
+      "maximum": 10000.0,
+      "exclusiveMinimum": true,
+      "minimum": 0.0,
+      "title": "Max Transfer Gb",
+      "nullable": true
+     },
+     "cs2_server_dir": {
+      "type": "string",
+      "maxLength": 240,
+      "title": "Cs2 Server Dir",
+      "nullable": true
+     },
+     "steamcmd_path": {
+      "type": "string",
+      "maxLength": 240,
+      "title": "Steamcmd Path",
+      "nullable": true
+     },
+     "cs2_port": {
+      "type": "integer",
+      "maximum": 65535.0,
+      "minimum": 1024.0,
+      "title": "Cs2 Port",
+      "nullable": true
+     },
+     "cs2_ready_timeout_seconds": {
+      "type": "integer",
+      "maximum": 1800.0,
+      "minimum": 30.0,
+      "title": "Cs2 Ready Timeout Seconds",
+      "nullable": true
+     },
+     "launch_client_on_join": {
+      "type": "boolean",
+      "title": "Launch Client On Join",
+      "nullable": true
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "SettingsUpdate",
+    "description": "A partial update from the local UI. Omitted fields keep their current value."
+   },
+   "Snapshot": {
+    "properties": {
+     "device": {
+      "$ref": "#/components/schemas/DeviceIdentity"
+     },
+     "network": {
+      "$ref": "#/components/schemas/NetworkStatus"
+     },
+     "devices": {
+      "items": {
+       "$ref": "#/components/schemas/Device"
+      },
+      "type": "array",
+      "title": "Devices"
+     },
+     "sessions": {
+      "items": {
+       "$ref": "#/components/schemas/SessionView"
+      },
+      "type": "array",
+      "title": "Sessions"
+     },
+     "server": {
+      "$ref": "#/components/schemas/ServerStatus"
+     },
+     "files": {
+      "$ref": "#/components/schemas/FilesResponse"
+     },
+     "messages": {
+      "items": {
+       "$ref": "#/components/schemas/Message"
+      },
+      "type": "array",
+      "title": "Messages"
+     },
+     "settings": {
+      "$ref": "#/components/schemas/SettingsResponse"
+     }
+    },
+    "type": "object",
+    "required": [
+     "device",
+     "network",
+     "devices",
+     "sessions",
+     "server",
+     "files",
+     "messages",
+     "settings"
+    ],
+    "title": "Snapshot",
+    "description": "Everything the dashboard needs, sent when its WebSocket opens."
+   },
+   "TransferState": {
+    "type": "string",
+    "enum": [
+     "waiting_approval",
+     "transferring",
+     "interrupted",
+     "completed",
+     "rejected",
+     "cancelled",
+     "expired",
+     "failed"
+    ],
+    "title": "TransferState"
+   },
+   "TransferView": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$",
+      "title": "Id"
+     },
+     "direction": {
+      "type": "string",
+      "enum": [
+       "incoming",
+       "outgoing"
+      ],
+      "title": "Direction"
+     },
+     "device_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$",
+      "title": "Device Id"
+     },
+     "device_name": {
+      "type": "string",
+      "title": "Device Name"
+     },
+     "device_ip": {
+      "type": "string",
+      "title": "Device Ip"
+     },
+     "state": {
+      "$ref": "#/components/schemas/TransferState"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "file_count": {
+      "type": "integer",
+      "title": "File Count"
+     },
+     "files_done": {
+      "type": "integer",
+      "title": "Files Done",
+      "default": 0
+     },
+     "total_bytes": {
+      "type": "integer",
+      "title": "Total Bytes"
+     },
+     "transferred_bytes": {
+      "type": "integer",
+      "title": "Transferred Bytes",
+      "default": 0
+     },
+     "bytes_per_second": {
+      "type": "number",
+      "title": "Bytes Per Second",
+      "default": 0.0
+     },
+     "current_file": {
+      "type": "string",
+      "title": "Current File",
+      "default": ""
+     },
+     "error": {
+      "type": "string",
+      "title": "Error",
+      "default": ""
+     },
+     "created_at": {
+      "type": "number",
+      "title": "Created At"
+     },
+     "finished_at": {
+      "type": "number",
+      "title": "Finished At",
+      "nullable": true
+     },
+     "can_retry": {
+      "type": "boolean",
+      "title": "Can Retry",
+      "default": false
+     },
+     "preview": {
+      "items": {
+       "$ref": "#/components/schemas/FileItem"
+      },
+      "type": "array",
+      "title": "Preview"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "direction",
+     "device_id",
+     "device_name",
+     "device_ip",
+     "state",
+     "title",
+     "file_count",
+     "total_bytes",
+     "created_at"
+    ],
+    "title": "TransferView",
+    "description": "One transfer as shown to the local user."
+   },
+   "UploadResponse": {
+    "properties": {
+     "received": {
+      "type": "integer",
+      "title": "Received"
+     }
+    },
+    "type": "object",
+    "required": [
+     "received"
+    ],
+    "title": "UploadResponse"
+   }
+  }
+ }
+}
