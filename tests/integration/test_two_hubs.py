@@ -466,3 +466,29 @@ async def test_dashboard_socket_shows_remote_events_live(hubs):
             while (event := json.loads(await dashboard.recv()))["type"] != "message":
                 pass
         assert event["data"]["text"] == "live"
+
+
+async def test_direct_wifi_32_room_and_join(tmp_path, monkeypatch):
+    from backend.networking.interfaces import Interface
+
+    installation = fake_installation(tmp_path / "cs2", monkeypatch)
+    udp = free_port(socket.SOCK_DGRAM)
+    a = Hub(tmp_path / "a", "A", A_IP, free_port(), udp, free_game_port(11), installation)
+    b = Hub(tmp_path / "b", "B", B_IP, free_port(), udp)
+    closed = []
+    monkeypatch.setattr("backend.runtime.open_wifi_path", lambda local, peer, *_: lambda: closed.append(peer))
+    monkeypatch.setattr("backend.runtime.is_private_lan_address", lambda ip: ip in (A_IP, B_IP))
+    for hub in (a, b):
+        hub.runtime._list_interfaces = lambda h=hub: [Interface("Wi-Fi", h.ip, 32)]
+    async with a, b:
+        assert not a.runtime.peer_allowed(B_IP)
+        for sender, peer in ((a, b), (b, a)):
+            await sender.ok("POST", "/devices/probe", json={"ip": peer.ip, "direct_wifi": True})
+            assert sender.runtime.peer_allowed(peer.ip)
+            assert not sender.runtime.peer_allowed("10.1.1.2")
+            assert not sender.runtime.store.current.discovery.static_peers
+        await until(lambda: a.sees(b) and b.sees(a), 5)
+        room = await _ready_session(a, b)
+        await b.ok("POST", f"/sessions/{room}/join", json={})
+        assert b.launches[0].ip == A_IP
+    assert sorted(closed) == [A_IP, B_IP]

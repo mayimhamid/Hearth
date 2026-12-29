@@ -3,7 +3,7 @@
  "info": {
   "title": "Hearth",
   "description": "\nAPI of one Hearth.\n\nRoutes tagged **Hub to hub** are called by other hubs on the same network. All other routes only work\nfrom this PC and need the token that the dashboard receives as a cookie.\n\nReal-time updates: `ws://127.0.0.1:8765/api/v1/ws` (dashboard) and `/api/v1/peer/ws` (hub to hub).\n",
-  "version": "1.0.0"
+  "version": "1.0.1"
  },
  "paths": {
   "/api/v1/health": {
@@ -2586,6 +2586,10 @@
       "type": "string",
       "title": "Ip"
      },
+     "prefix": {
+      "type": "integer",
+      "title": "Prefix"
+     },
      "kind": {
       "type": "string",
       "title": "Kind"
@@ -2599,6 +2603,7 @@
     "required": [
      "name",
      "ip",
+     "prefix",
      "kind",
      "active"
     ],
@@ -3136,6 +3141,11 @@
       "type": "boolean",
       "title": "Remember",
       "default": true
+     },
+     "direct_wifi": {
+      "type": "boolean",
+      "title": "Direct Wifi",
+      "default": false
      }
     },
     "additionalProperties": false,

@@ -82,6 +82,7 @@ class DiscoveryService:
         identity: Callable[[], DeviceIdentity],
     ) -> None:
         self.settings = settings
+        self.direct_peers: set[str] = set()
         self._registry = registry
         self._identity = identity
         self._sockets: dict[str, _InterfaceSocket] = {}
@@ -117,7 +118,7 @@ class DiscoveryService:
         """Open sockets for new interfaces and close those that disappeared."""
         self._interfaces = interfaces
         wanted = {interface.ip: interface for interface in interfaces}
-        for ip in [ip for ip in self._sockets if ip not in wanted]:
+        for ip in [ip for ip, sock in self._sockets.items() if wanted.get(ip) != sock.interface]:
             self._sockets.pop(ip).close()
         self.errors = {}
         for ip, interface in wanted.items():
@@ -153,11 +154,13 @@ class DiscoveryService:
 
     def _broadcast(self, kind: str) -> None:
         for sock in list(self._sockets.values()):
+            if sock.interface.prefix >= 31:
+                continue
             try:
                 sock.send(self._packet(kind, sock.interface.ip), sock.interface.broadcast)
             except OSError as exc:
                 log.debug("Broadcast on %s failed: %s", sock.interface.name, exc)
-        for ip in self.settings.static_peers:
+        for ip in self.direct_peers.union(self.settings.static_peers):
             self._send_to(self._packet(kind), ip)
 
     def _send_to(self, payload: bytes, ip: str) -> None:
@@ -181,7 +184,7 @@ class DiscoveryService:
         """Validate and process one datagram. Anything malformed is ignored."""
         if len(data) > MAX_DATAGRAM:
             return
-        if not is_on_link(ip, self._interfaces) and ip not in self.settings.static_peers:
+        if not is_on_link(ip, self._interfaces) and ip not in self.settings.static_peers and ip not in self.direct_peers:
             return
         try:
             packet = DiscoveryPacket.model_validate_json(data)

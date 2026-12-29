@@ -43,4 +43,23 @@ def test_on_link_check():
 
 
 def test_real_enumeration_returns_only_private_addresses():
-    assert all(is_private_lan_address(item.ip) and item.prefix <= 30 for item in list_interfaces())
+    assert all(is_private_lan_address(item.ip) and (item.prefix <= 30 or (item.kind == "wifi" and item.prefix == 32))
+               for item in list_interfaces())
+
+
+def test_routed_wifi_is_selected_without_broadcast_or_neighbours(monkeypatch):
+    import socket
+    from types import SimpleNamespace
+
+    import psutil
+
+    def address(ip):
+        return SimpleNamespace(family=socket.AF_INET, netmask="255.255.255.255", address=ip)
+
+    adapters = {"Wi-Fi": [address("192.168.50.10")], "Test VPN": [address("10.1.2.3")]}
+    monkeypatch.setattr(psutil, "net_if_addrs", lambda: adapters)
+    monkeypatch.setattr(psutil, "net_if_stats", lambda: {name: SimpleNamespace(isup=True) for name in adapters})
+    wifi = Interface("Wi-Fi", "192.168.50.10", 32)
+    assert select_interfaces(NetworkSettings()) == [wifi]
+    assert not neighbours(wifi)
+    assert not is_on_link("192.168.50.11", [wifi])

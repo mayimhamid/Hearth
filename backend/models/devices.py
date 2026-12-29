@@ -64,3 +64,4 @@ class ProbeRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     ip: str = Field(min_length=7, max_length=15)
     remember: bool = True
+    direct_wifi: bool = False

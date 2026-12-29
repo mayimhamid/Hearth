@@ -70,8 +70,8 @@ def list_interfaces() -> list[Interface]:
             if address.family != socket.AF_INET or not address.netmask or not is_private_lan_address(address.address):
                 continue
             prefix = ipaddress.IPv4Network(f"0.0.0.0/{address.netmask}").prefixlen
-            # A /31 or /32 has no broadcast domain, so it cannot be a LAN.
-            if prefix <= 30:
+            # Routed Wi-Fi may assign one host address and a separate gateway.
+            if prefix <= 30 or (prefix == 32 and _WIRELESS.search(name) and not _VIRTUAL.search(name)):
                 found.append(Interface(name, address.address, prefix, bool(_VIRTUAL.search(name))))
     return sorted(found, key=lambda item: (item.virtual, item.link_local, item.kind != "ethernet", item.name))
 

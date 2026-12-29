@@ -33,7 +33,7 @@ async def discover(runtime: Runtime) -> DeviceList:
 @router.post("/devices/probe", tags=["Devices"], status_code=202, summary="Contact one address directly")
 async def probe(request: ProbeRequest, runtime: Runtime) -> OkResponse:
     """A fallback for networks that block broadcasts. Normal discovery never needs it."""
-    await runtime.probe(request.ip, request.remember)
+    await runtime.probe(request.ip, request.remember, request.direct_wifi)
     return OkResponse()
 
 

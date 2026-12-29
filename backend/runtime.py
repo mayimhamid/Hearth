@@ -32,6 +32,7 @@ from backend.networking.listeners import ListenerManager
 from backend.networking.peer_client import PeerClient
 from backend.networking.peer_links import PeerLinks
 from backend.security.access import LocalAuth
+from backend.services.direct_wifi import open_wifi_path
 from backend.services.events import EventBus
 from backend.services.firewall import rules_present
 from backend.services.logs import LogTail
@@ -68,6 +69,8 @@ class HubRuntime:
         self._all_interfaces: list[Interface] = []
         self._check_firewall = check_firewall
         self.interfaces: list[Interface] = []
+        self._wifi_paths: dict[str, Callable[[], None]] = {}
+        self._wifi_lock = asyncio.Lock()
         self.firewall_rules: bool | None = None
         self.started_at = time.time()
         self.restart_required = False
@@ -120,7 +123,8 @@ class HubRuntime:
 
     def peer_allowed(self, ip: str) -> bool:
         """Peers must be on the same subnet, or have been added by the user."""
-        return is_on_link(ip, self.interfaces) or ip in self.store.current.discovery.static_peers
+        return (is_on_link(ip, self.interfaces) or ip in self.store.current.discovery.static_peers
+                or ip in self.discovery.direct_peers)
 
     def network_status(self) -> NetworkStatus:
         problems = [f"{name}: {text}" for name, text in self.discovery.errors.items()]
@@ -141,7 +145,7 @@ class HubRuntime:
             state="offline" if not self.interfaces else "degraded" if problems else "online",
             primary_ip=self.primary_ip(),
             interfaces=[
-                InterfaceView(name=item.name, ip=item.ip, kind=item.kind, active=item.ip in active)
+                InterfaceView(name=item.name, ip=item.ip, prefix=item.prefix, kind=item.kind, active=item.ip in active)
                 for item in listed.values()
             ],
             http_port=self.http_port,
@@ -156,6 +160,8 @@ class HubRuntime:
         if available == self.interfaces and self.discovery.active and not self.discovery.errors:
             return
         changed = available != self.interfaces
+        if available[:1] != self.interfaces[:1]:
+            self._close_wifi_paths()
         self.interfaces = available
         if self._listeners is not None:
             if changed:
@@ -218,6 +224,7 @@ class HubRuntime:
                 log.exception("Stopping %s failed", name)
         if self._listeners is not None:
             await self._listeners.stop()
+        self._close_wifi_paths()
         self.log_tail.sink = None
         log.info("Shutdown complete")
 
@@ -231,6 +238,8 @@ class HubRuntime:
 
     async def search(self) -> None:
         """Look for hubs over TCP. All hubs of a network normally use the same configured port."""
+        await asyncio.gather(*(self.client.introduce(ip, self.store.current.network.http_port)
+                               for ip in self.discovery.direct_peers))
         await self.scanner.scan(self.interfaces, self.store.current.network.http_port)
 
     async def _search_while_alone(self) -> None:
@@ -301,12 +310,41 @@ class HubRuntime:
         self._publish_network()
         return response
 
-    async def probe(self, ip: str, remember: bool) -> None:
+    def _close_wifi_paths(self) -> None:
+        self.discovery.direct_peers.clear()
+        for close in self._wifi_paths.values():
+            close()
+        self._wifi_paths.clear()
+
+    async def _allow_wifi_peer(self, ip: str) -> None:
+        async with self._wifi_lock:
+            if ip in self._wifi_paths:
+                return
+            adapter = self.interfaces[0] if self.interfaces else None
+            if not adapter or adapter.kind != "wifi" or adapter.prefix != 32:
+                raise HubError("Select a /32 Wi-Fi adapter in Settings.", status_code=409)
+            if len(self._wifi_paths) >= 32:
+                raise HubError("Too many direct peers. Restart Hearth to clear them.", status_code=409)
+            game = self.store.current.cs2
+            close = await asyncio.to_thread(open_wifi_path, adapter.ip, ip, self.http_port,
+                                            self.discovery.settings.port, game.port, game.port_range_end)
+            if self.interfaces[:1] != [adapter]:
+                close()
+                raise HubError("Wi-Fi changed. Check your IP and try again.", status_code=409)
+            self._wifi_paths[ip] = close
+            self.discovery.direct_peers.add(ip)
+
+    async def probe(self, ip: str, remember: bool, direct_wifi: bool = False) -> None:
         """Contact one address directly, for networks where broadcasts do not work."""
         if not is_private_lan_address(ip) and not is_on_link(ip, self.interfaces):
             raise HubError("Enter a private address such as 192.168.1.20.", code="invalid_address", status_code=422)
-        if ip in {item.ip for item in self.interfaces}:
+        if ip in {item.ip for item in self.interfaces + self._all_interfaces}:
             raise HubError("That is the address of this PC.", code="invalid_address", status_code=422)
+        if direct_wifi:
+            await self._allow_wifi_peer(ip)
+            self.discovery.probe(ip)
+            await self.client.introduce(ip, self.store.current.network.http_port)
+            return
         peers = self.store.current.discovery.static_peers
         if remember and ip not in peers:
             self.store.current.discovery.static_peers = [*peers, ip][-32:]

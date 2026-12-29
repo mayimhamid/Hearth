@@ -17,7 +17,7 @@ try {
     $target = Join-Path $root 'dist\Hearth'
     New-Item -ItemType Directory -Force (Join-Path $target 'scripts') | Out-Null
     Copy-Item packaging\setup_firewall.bat $target -Force
-    Copy-Item scripts\setup_firewall.ps1, scripts\install_cs2_server.ps1 (Join-Path $target 'scripts') -Force
+    Copy-Item scripts\setup_firewall.ps1, scripts\direct_wifi.ps1, scripts\install_cs2_server.ps1 (Join-Path $target 'scripts') -Force
     Copy-Item docs\QUICK_START.md (Join-Path $target 'README.txt') -Force
 
     if (-not $SkipZip) {

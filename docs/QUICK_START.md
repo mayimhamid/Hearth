@@ -6,6 +6,17 @@
 2. Run setup_firewall.bat and confirm the Windows prompt. The same button is in the app under Help.
 3. Open Hearth.exe and enter your name. Everyone has to be on the same router or switch.
 
+## Direct Wi-Fi on a /32 network
+
+1. On both PCs, open Connect. Check the Wi-Fi IP shown there. If necessary, choose Wi-Fi in Settings.
+2. On each PC, press Add by IP, enter the other PC's private IPv4 address and press Allow and connect.
+   Approve the Windows administrator prompt on each PC. Repeat for each host and guest pair.
+3. Host a dedicated server. Guests can press Join or paste the host's connection command into CS2.
+
+Windows routes all traffic to that one IP through the Wi-Fi gateway and allows the Hearth and game ports
+from that IP until Hearth exits. Use trusted addresses only. Other destinations keep their usual routes.
+If the access point blocks traffic between clients, direct play cannot work.
+
 ## Admin (host)
 
 1. In CS2, open Play > Practice, make a room and enter the map.

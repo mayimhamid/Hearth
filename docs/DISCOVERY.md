@@ -13,6 +13,15 @@
 6. A device that is silent for 12 seconds is removed. An open connection also counts as a sign of life, because Wi-Fi often
    drops broadcasts. Closing the app sends a `goodbye`, which removes the device at once.
 
+## Routed Wi-Fi
+
+On /32 Wi-Fi, Hearth skips broadcast and neighbour search. Both players use Add by IP.
+After Windows approval, the helper verifies the Wi-Fi route for the specified peer and limits
+inbound rules to that remote IP and the local Wi-Fi IP. The address is allowed for this run only.
+Hearth sends direct discovery packets and also tries HTTP on the configured port.
+The Windows helper removes its own rules and route when Hearth closes or the address changes.
+An existing conflicting host route is left untouched.
+
 ## When broadcasts are dropped
 
 Many company access points filter broadcasts but let PCs talk to each other over TCP. If no hub was found after 6 seconds, Hearth

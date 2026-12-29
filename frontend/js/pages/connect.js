@@ -5,12 +5,16 @@ import { state, update } from "../store.js";
 import { button, copy, defineActions, field, hero, openForm, tag, toast } from "../ui.js";
 
 const OPEN = ["room_open", "server_ready"];
+const directWifi = (network) => network?.interfaces.some((item) =>
+  item.ip === network.primary_ip && item.kind === "wifi" && item.prefix === 32);
 
 export function render(state) {
   const rooms = state.sessions.filter((room) => !room.is_host);
   const online = state.devices.filter((device) => device.state === "connected").length;
   return [
-    hero("Connect", "Pick a room on your network. Join opens CS2 and connects you.", scene("connect", { on: online }),
+    hero("Connect", directWifi(state.network)
+      ? `Direct Wi-Fi · Your IP is ${state.network.primary_ip}. On both PCs, use Add by IP and enter the other PC’s address.`
+      : "Pick a room on your network. Join opens CS2 and connects you.", scene("connect", { on: online }),
       [[rooms.length, rooms.length === 1 ? "Room" : "Rooms"], [online, online === 1 ? "PC online" : "PCs online"]],
       [button("Search again", "discover"), button("Add by IP", "add-device", { kind: "quiet" })]),
     rooms.length
@@ -74,11 +78,18 @@ defineActions({
     if (!devices.length) toast("info", "Nobody answered.");
   },
   "add-device"() {
+    const direct = directWifi(state.network);
     openForm([
-      h("h2", {}, "Add by IP"),
-      h("p", { class: "muted" }, "Only needed when the router blocks automatic discovery. The host sees its IP at the top of the app."),
-      field("Host IP", h("input", { name: "ip", dir: "ltr", required: true, placeholder: "192.168.1.20", autofocus: true })),
-    ], "Connect", (data) => api("POST", "/devices/probe", { ip: data.get("ip").trim() }));
+      h("h2", {}, direct ? "Direct Wi-Fi (/32)" : "Add by IP"),
+      h("p", { class: "muted" }, direct
+        ? `Give your friend ${state.network.primary_ip}. Enter their IP here. Approve Windows on both PCs to route all traffic to this IP over Wi-Fi and allow Hearth and CS2 ports from it until Hearth exits. Only add trusted PCs.`
+        : "Only needed when the router blocks automatic discovery. The host sees its IP at the top of the app."),
+      field(direct ? "Other PC’s IP" : "Host IP", h("input", { name: "ip", dir: "ltr", required: true, placeholder: "192.168.1.20", autofocus: true })),
+    ], direct ? "Allow and connect" : "Connect", async (data) => {
+      const ip = data.get("ip").trim();
+      await api("POST", "/devices/probe", { ip, direct_wifi: direct });
+      if (direct) toast("info", `Wi-Fi path ready for ${ip}. Add this PC on the other side too. If no room appears, check the host and try Search again.`);
+    });
   },
   "join-room"(id) {
     if (!find(id).password_required) return join(id, null);

@@ -66,6 +66,7 @@ class MessageList(BaseModel):
 class InterfaceView(BaseModel):
     name: str
     ip: str
+    prefix: int
     kind: str
     active: bool
 
